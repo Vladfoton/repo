@@ -4,37 +4,36 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.Remoting.Messaging;
 
 
-namespace Select_obj
+
+namespace Select_Parameters
 {
-    public class SelObj
+    public class SelParameters
 
     {
-        List<string> leaderList = new List<string>();   
-        [CommandMethod("SelObj")]
-        public void ComandSelObj()
+        List<string> leaderList = new List<string>();
+        [CommandMethod("SelParameters")]
+        public void ComandSelParameters()
         {
             Document acDoc = Application.DocumentManager.MdiActiveDocument;
-            if (acDoc == null) 
+            if (acDoc == null)
                 return;
             Database acCurDb = acDoc.Database;
             Editor ed = acDoc.Editor;
             string str_data;
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
-                
+
                 PromptSelectionResult acSSPrompt = acDoc.Editor.GetSelection();
 
-                
+
                 if (acSSPrompt.Status == PromptStatus.OK)
                 {
                     SelectionSet acSSet = acSSPrompt.Value;
 
-                    
-                    
+
+
                     foreach (SelectedObject acSSObj in acSSet)
 
                     {
@@ -43,7 +42,7 @@ namespace Select_obj
 
                         if (acSSObj != null)
                         {
-                            
+
                             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")
                             {
                                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
@@ -59,9 +58,9 @@ namespace Select_obj
                                         btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
 
                                     }
-                                    if (btr != null && btr.Name == "Мультивыноска v1.1")
+                                    if (btr != null && btr.Name == "parameters")
                                     {
-                                        
+
                                         foreach (ObjectId attRefId in blockRef.AttributeCollection)
                                         {
                                             AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
@@ -78,30 +77,19 @@ namespace Select_obj
                                             }
                                         }
 
-                                        
+
                                     }
-                                }
-
-                            }
-                            else if (acSSObj.ObjectId.ObjectClass.Name == "AcDbMLeader")
-
-                            {
-                                MLeader ml = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as MLeader;
-                                if (ml != null)
-                                {
-                                    str_data = ml.MText.Text.Replace("\r\n","\\P");
 
                                 }
-
 
                             }
 
                         }
                         if (str_data != "")
                         {
-                            //str_data = str_data.Trim(); // Избавляемся от пробелов в начале и в конце
-                            str_data = str_data.Replace(" ",""); // Избавляемся от пробелов 
-                            //str_data = string.Join(" ", str_data.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+
+                            str_data = str_data.Replace(" ", ""); // Избавляемся от пробелов 
+
                             leaderList.Add(str_data);
 
                         }
@@ -128,3 +116,4 @@ namespace Select_obj
 
     }
 }
+
