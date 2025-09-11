@@ -3,6 +3,9 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Remoting.Messaging;
 
 
 namespace Select_obj
@@ -10,6 +13,7 @@ namespace Select_obj
     public class SelObj
 
     {
+        List<string> leaderList = new List<string>();   
         [CommandMethod("SelObj")]
         public void ComandSelObj()
         {
@@ -17,6 +21,7 @@ namespace Select_obj
             if (acDoc == null) 
                 return;
             Database acCurDb = acDoc.Database;
+            Editor ed = acDoc.Editor;
             string str_data;
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
@@ -28,7 +33,7 @@ namespace Select_obj
                 {
                     SelectionSet acSSet = acSSPrompt.Value;
 
-                    Editor ed = acDoc.Editor;
+                    
                     
                     foreach (SelectedObject acSSObj in acSSet)
 
@@ -94,8 +99,13 @@ namespace Select_obj
                         }
                         if (str_data != "")
                         {
-                            ed.WriteMessage("\nLeader text :" + str_data);
+                            //str_data = str_data.Trim(); // Избавляемся от пробелов в начале и в конце
+                            str_data = str_data.Replace(" ",""); // Избавляемся от пробелов 
+                            //str_data = string.Join(" ", str_data.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+                            leaderList.Add(str_data);
+
                         }
+
                     }
 
 
@@ -103,9 +113,13 @@ namespace Select_obj
                     acTrans.Commit();
 
                 }
+                ed.WriteMessage("\nВыделенные строки");
+                foreach (string leader in leaderList)
+                {
+                    ed.WriteMessage($"\nLeader : {leader}");
+                }
 
 
-                
             }
 
 
