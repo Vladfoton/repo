@@ -3,11 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.ConstrainedExecution;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Select_obj
 {
@@ -65,11 +61,14 @@ namespace Select_obj
                                         {
                                             AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                                             if (attRef != null)
-                                            {   
-                                                if(str_data == "")
-                                                    str_data = attRef.TextString;
-                                                else
-                                                    str_data += $"\\P{attRef.TextString}";
+                                            {
+                                                if (attRef.TextString != "")
+                                                {
+                                                    if (str_data == "")
+                                                        str_data = attRef.TextString;
+                                                    else
+                                                        str_data += $"\\P{attRef.TextString}";
+                                                }
 
                                             }
                                         }
