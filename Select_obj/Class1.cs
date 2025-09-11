@@ -21,6 +21,7 @@ namespace Select_obj
             if (acDoc == null) 
                 return;
             Database acCurDb = acDoc.Database;
+            string str_data;
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
                 
@@ -34,51 +35,74 @@ namespace Select_obj
                     Editor ed = acDoc.Editor;
                     
                     foreach (SelectedObject acSSObj in acSSet)
+
                     {
-                        
+                        str_data = String.Empty;
+
+
                         if (acSSObj != null)
                         {
                             
                             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")
                             {
                                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
-                                BlockTableRecord btr;
-                                if (blockRef.IsDynamicBlock)
-                                {
-                                    btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
-                                }
-                                else
-                                {
-                                    btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
-
-                                }
-                                if (btr != null)
-                                {
-                                    ed.WriteMessage("blockRef.Name :" + btr.Name);
-                                }
-
-
                                 if (blockRef != null)
                                 {
-                                    ed.WriteMessage($"\nAttributes for Block: {blockRef.Name}");
-
-                                    foreach (ObjectId attRefId in blockRef.AttributeCollection)
+                                    BlockTableRecord btr;
+                                    if (blockRef.IsDynamicBlock)
                                     {
-                                        AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
-                                        if (attRef != null)
-                                        {
-                                            ed.WriteMessage($"\n  Tag: {attRef.Tag}, Value: {attRef.TextString}");
-
-                                        }
+                                        btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
                                     }
+                                    else
+                                    {
+                                        btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
+
+                                    }
+                                    if (btr != null && btr.Name == "Мультивыноска v1.1")
+                                    {
+                                        
+                                        foreach (ObjectId attRefId in blockRef.AttributeCollection)
+                                        {
+                                            AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
+                                            if (attRef != null)
+                                            {   
+                                                if(str_data == "")
+                                                    str_data = attRef.TextString;
+                                                else
+                                                    str_data += $"\\P{attRef.TextString}";
+
+                                            }
+                                        }
+
+                                        
+                                    }
+                                }
+
+                            }
+                            else if (acSSObj.ObjectId.ObjectClass.Name == "AcDbMLeader")
+
+                            {
+                                MLeader ml = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as MLeader;
+                                if (ml != null)
+                                {
+                                    str_data = ml.MText.Text.Replace("\r\n","\\P");
+
                                 }
 
 
                             }
+
+                        }
+                        if (str_data != "")
+                        {
+                            ed.WriteMessage("\nLeader text :" + str_data);
                         }
                     }
-                   
+
+
+
                     acTrans.Commit();
+
                 }
 
 
