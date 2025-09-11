@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System;
 using System.Collections.Generic;
+using System.Runtime.Remoting.Messaging;
 
 
 
@@ -21,6 +22,7 @@ namespace Select_Parameters
                 return;
             Database acCurDb = acDoc.Database;
             Editor ed = acDoc.Editor;
+
             string str_data;
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
@@ -66,16 +68,13 @@ namespace Select_Parameters
                                             AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                                             if (attRef != null)
                                             {
-                                                if (attRef.TextString != "")
-                                                {
-                                                    if (str_data == "")
-                                                        str_data = attRef.TextString;
-                                                    else
-                                                        str_data += $"\\P{attRef.TextString}";
-                                                }
+                                                ed.WriteMessage($"\n{attRef.Tag} : {attRef.TextString}");
+
+                                                
 
                                             }
                                         }
+                                        ed.WriteMessage($"\nblockRef.Bounds : {blockRef.Bounds.ToString()}");
 
 
                                     }
@@ -85,14 +84,7 @@ namespace Select_Parameters
                             }
 
                         }
-                        if (str_data != "")
-                        {
 
-                            str_data = str_data.Replace(" ", ""); // Избавляемся от пробелов 
-
-                            leaderList.Add(str_data);
-
-                        }
 
                     }
 
@@ -101,11 +93,7 @@ namespace Select_Parameters
                     acTrans.Commit();
 
                 }
-                ed.WriteMessage("\nВыделенные строки");
-                foreach (string leader in leaderList)
-                {
-                    ed.WriteMessage($"\nLeader : {leader}");
-                }
+
 
 
             }
