@@ -75,6 +75,8 @@ namespace Select_Parameters
                                             }
                                         }
                                         ed.WriteMessage($"\nblockRef.Bounds : {blockRef.Bounds.ToString()}");
+                                        ed.WriteMessage($"\nblockRef.Bounds.Value.MinPoint : {blockRef.Bounds.Value.MinPoint}");
+                                        ed.WriteMessage($"\nblockRef.Bounds.Value.MaxPoint : {blockRef.Bounds.Value.MaxPoint}");
 
 
                                     }
