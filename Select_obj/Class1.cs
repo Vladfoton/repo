@@ -9,7 +9,6 @@ using System.Runtime.ConstrainedExecution;
 using System.Text;
 using System.Threading.Tasks;
 
-
 namespace Select_obj
 {
     public class SelObj
@@ -43,7 +42,22 @@ namespace Select_obj
                             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")
                             {
                                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
-                                ed.WriteMessage("blockRef.Name :" + blockRef.BlockName);
+                                BlockTableRecord btr;
+                                if (blockRef.IsDynamicBlock)
+                                {
+                                    btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
+                                }
+                                else
+                                {
+                                    btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
+
+                                }
+                                if (btr != null)
+                                {
+                                    ed.WriteMessage("blockRef.Name :" + btr.Name);
+                                }
+
+
                                 if (blockRef != null)
                                 {
                                     ed.WriteMessage($"\nAttributes for Block: {blockRef.Name}");
