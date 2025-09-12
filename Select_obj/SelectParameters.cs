@@ -11,9 +11,13 @@ using System.Runtime.Remoting.Messaging;
 namespace Select_Parameters
 {
     public class SelParameters
+    ///
+    // Командный класс выбора в autocade блоков "parameters" и
+    // чтение и обработка данных в них вызов команды в 
+    // командной строке autocad: "SelParameters"
+    ///
 
     {
-        List<string> leaderList = new List<string>();
         [CommandMethod("SelParameters")]
         public void ComandSelParameters()
         {
@@ -23,29 +27,17 @@ namespace Select_Parameters
             Database acCurDb = acDoc.Database;
             Editor ed = acDoc.Editor;
 
-            string str_data;
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
-
                 PromptSelectionResult acSSPrompt = acDoc.Editor.GetSelection();
-
-
                 if (acSSPrompt.Status == PromptStatus.OK)
                 {
                     SelectionSet acSSet = acSSPrompt.Value;
-
-
-
                     foreach (SelectedObject acSSObj in acSSet)
-
                     {
-                        str_data = String.Empty;
-
-
-                        if (acSSObj != null)
+                        if (acSSObj != null) // если в выборке что то есть
                         {
-
-                            if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")
+                            if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")// Если объект в выборке является блоком
                             {
                                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
                                 if (blockRef != null)
@@ -60,10 +52,10 @@ namespace Select_Parameters
                                         btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
 
                                     }
-                                    if (btr != null && btr.Name == "parameters")
+                                    if (btr != null && btr.Name == "parameters") // Если имя блока "parameters"
                                     {
 
-                                        foreach (ObjectId attRefId in blockRef.AttributeCollection)
+                                        foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
                                         {
                                             AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                                             if (attRef != null)
