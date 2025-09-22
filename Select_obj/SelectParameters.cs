@@ -4,10 +4,8 @@ using Autodesk.AutoCAD.DatabaseServices.Filters;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
-using System;
 using System.Collections.Generic;
-using System.Runtime.Remoting.Messaging;
-using Select_obj;
+
 
 
 
