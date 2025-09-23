@@ -3,8 +3,13 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.DatabaseServices.Filters;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.Internal;
 using Autodesk.AutoCAD.Runtime;
+using Select_obj;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Windows.Forms;
 
 
 
@@ -22,23 +27,17 @@ namespace Select_Parameters
         [CommandMethod("SelParameters")]
         public void ComandSelParameters()
         {
-            Document acDoc = Application.DocumentManager.MdiActiveDocument;
+            Document acDoc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
             if (acDoc == null)
                 return;
             Database acCurDb = acDoc.Database;
             Editor ed = acDoc.Editor;
+            List<Property> parametersList = new List<Property>();
 
 
 
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
-                // Define the filter for MLeader entities
-                TypedValue[] acTypValAr = new TypedValue[1];
-                acTypValAr[0] = new TypedValue((int)DxfCode.Start, "MLEADER");
-
-                // Create a SelectionFilter object
-                SelectionFilter acSelFtr = new SelectionFilter(acTypValAr);
-
                 PromptSelectionResult acSSPrompt = acDoc.Editor.GetSelection();
 
                 if (acSSPrompt.Status == PromptStatus.OK)
@@ -47,21 +46,27 @@ namespace Select_Parameters
                     foreach (SelectedObject acSSObj in acSSet)
                     {
                         if (acSSObj != null) // если в выборке что то есть
-
                         {
                             if (IsBlockName(acTrans, acSSObj, "parameters")) // Если это блок и имя блока "parameters"
-
                             {
                                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
+
+                                ed.WriteMessage($"\nType : {blockRef.GetType()}");
                                 foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
                                 {
+
                                     AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                                     if (attRef != null)
                                     {
+
+                                        //DialogResult result = MessageBox.Show($"В блоке parameters неверно задан атрибут {attRef.Tag}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+                                        
+
+
+
+
+
                                         ed.WriteMessage($"\n{attRef.Tag} : {attRef.TextString}");
-
-
-
                                     }
                                 }
                                 ed.WriteMessage($"\nblockRef.Bounds : {blockRef.Bounds.ToString()}");
@@ -81,7 +86,7 @@ namespace Select_Parameters
 
                                     foreach (SelectedObject obj in selectionSet)
                                     {
-                                        
+
 
                                         ed.WriteMessage($"\nObjectClass.Name: {obj.ObjectId.ObjectClass.Name}");
 
@@ -101,22 +106,23 @@ namespace Select_Parameters
                     }
 
                 }
+            ExitProgramm:
                 acTrans.Commit();
 
             }
 
 
 
-            
+
 
         }
 
 
 
-            
 
 
-        
+
+
 
         private bool IsBlockName(Transaction acTrans, SelectedObject acSSObj, string blockName)
         ///
@@ -126,8 +132,10 @@ namespace Select_Parameters
             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")// Если объект в выборке является блоком
             {
                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
+
                 if (blockRef != null)
                 {
+
                     BlockTableRecord btr;
                     if (blockRef.IsDynamicBlock)
                     {
@@ -150,6 +158,6 @@ namespace Select_Parameters
         }
     }
 
-   
+
 }
 
