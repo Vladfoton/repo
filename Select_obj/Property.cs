@@ -54,7 +54,7 @@ namespace Select_obj
                             break;
                         case "MULTIPLEVRS":
                             {
-                                if (float.TryParse(attRef.TextString.Trim(), out float rezult))
+                                if (float.TryParse(attRef.TextString.Trim().Replace(',','.'), out float rezult))
                                 {
                                     this.MultipleVrs = rezult;
                                 }
