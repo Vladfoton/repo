@@ -126,7 +126,8 @@ namespace Select_Parameters
 
         private bool IsBlockName(Transaction acTrans, SelectedObject acSSObj, string blockName)
         ///
-        /// функция проверяет имя блока выбранного объекта
+        /// функция проверяет имя блока выбранного объекта ивозвращает true если объект является блоком и его имя 
+        /// совпадает с blockName
         /// 
         {
             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")// Если объект в выборке является блоком
