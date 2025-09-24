@@ -106,7 +106,6 @@ namespace Select_Parameters
                     }
 
                 }
-            ExitProgramm:
                 acTrans.Commit();
 
             }

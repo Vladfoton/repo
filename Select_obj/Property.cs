@@ -98,7 +98,7 @@ namespace Select_obj
 
 
 
-            this.vdList = vdList;
+            //this.vdList = vdList;
 
 
 
