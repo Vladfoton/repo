@@ -5,11 +5,14 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Internal;
 using Autodesk.AutoCAD.Runtime;
+using Messages;
 using Select_obj;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.Remoting.Messaging;
 using System.Windows.Forms;
+
 
 
 
@@ -60,8 +63,8 @@ namespace Select_Parameters
                                     {
 
                                         //DialogResult result = MessageBox.Show($"В блоке parameters неверно задан атрибут {attRef.Tag}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
-                                        
-
+                                        Messages.Message.MessageBoxNoExit($"В блоке parameters неверно задан атрибут {attRef.Tag}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!");
+                                        //MessageBox.Show($"111_В блоке parameters неверно задан атрибут {attRef.Tag}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
 
 
