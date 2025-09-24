@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Select_obj
 {
@@ -22,19 +24,85 @@ namespace Select_obj
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private float multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2.0)
 
-        public Property(string projectCode, string constrName, string level, float multipleData, float multipleVrs, Dictionary<string, string[]> armaturaStandart, Dictionary<string, string[]> vdList, bool specificationHead, bool specificationType, bool vrsType) 
-        { 
-            this.ProjectCode = projectCode;
-            this.ConstrName = constrName;
-            this.Level = level;
-            this.MultipleData = multipleData;
-            this.MultipleVrs = multipleVrs;
-            this.ArmaturaStandart = armaturaStandart;
+        public Property(BlockReference blockRef, Transaction acTrans)
+        {
+            foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
+            {
+
+                AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
+                if (attRef != null)
+                {
+                    switch (attRef.Tag)
+                    {
+                        case "LEVEL":
+                            {
+                                this.Level = attRef.TextString.Trim();
+                                break;
+                            }
+                        case "SPECIFICATION_HEAD":
+                            {
+                                this.SpecificationHead = attRef.TextString.Trim() == "1" ? true : false;
+                                break;
+                            }
+                        case "VRS_TYPE":
+                            {
+                                this.VrsType = attRef.TextString.Trim() == "1" ? true : false;
+                                break;
+                            }
+                        case "SPECIFICATION_TYPE":
+                            this.SpecificationType = attRef.TextString.Trim() == "1" ? true : false;
+                            break;
+                        case "MULTIPLEVRS":
+                            {
+                                if (float.TryParse(attRef.TextString.Trim().Replace(',','.'), out float rezult))
+                                {
+                                    this.MultipleVrs = rezult;
+                                }
+                                else
+                                {
+                                    //ErrorMessage();
+                                }
+                                break;
+
+                            }
+                        case "PROJECTCODE":
+                            {
+                                this.ProjectCode = attRef.TextString.Trim();
+                                break;
+                            }
+                        case "ARM_STANDART":
+                            {
+                                this.ArmaturaStandart = ArmStandartRead(attRef.TextString.Trim());
+                                break;
+                            }
+                        case "CONSTR_NAME":
+                            {
+                                this.ConstrName = attRef.TextString.Trim();
+                                break;
+                            }
+                        case "MULTIPLE_DATA":
+                            {
+                                this.MultipleData = float.Parse(attRef.TextString.Trim());
+                                break;
+                            }
+
+                    }
+                    Console.WriteLine(attRef.getTextWithFieldCodes());
+                    //ed.WriteMessage($"\n{attRef.Tag} : {attRef.TextString}");
+                }
+            }
+
+
+
+
+
+
+
             this.vdList = vdList;
-            this.SpecificationHead = specificationHead;
-            this.SpecificationType = specificationType;
-            this.VrsType = vrsType;    
-            
+
+
+
+
         }
 
 
@@ -62,7 +130,7 @@ namespace Select_obj
         public float MultipleVrs
         {
             get { return this.multipleVrs; }
-            set { this.multipleVrs = value }
+            set { this.multipleVrs = value; }
         }
         public string ProjectCode
         {
@@ -72,19 +140,55 @@ namespace Select_obj
         public Dictionary<string, string[]> ArmaturaStandart
         {
             get { return this.armaturaStandart; }
-            set { this.armaturaStandart = value}
+            set {
+                this.armaturaStandart = value;
+            }
         }
         public string ConstrName
         {
             get { return this.constrName; }
-            set { this.constrName = value }
+            set { this.constrName = value; }
         }
         public float MultipleData
         {
             get { return this.multipleData; }
             set { this.multipleData = value; }
         }
-        #endregion setters and getters\
+        #endregion setters and getters
+
+
+        private Dictionary<string, string[]> ArmStandartRead(string stroka)
+        ///
+        /// Функция чтения строки с параметрами арматуры
+        /// распознает строку вида 
+        ///  "'':('ГОСТ 34028-2016', 'А500C');'г':('ГОСТ 34028-2016', 'А240');'в':('ГОСТ 6727-80', 'ВрI)"
+        ///  и возвращает словарь вида key = 'г' , value = {'ГОСТ 34028-2016', 'А240'}
+        ///  
+        {
+            string[] armstr = stroka.Split(';');
+            Dictionary<string, string[]> armStandart = new Dictionary<string, string[]>(); ;
+            foreach (string s in armstr)
+            {
+                string[] armstr1 = s.Split(':');
+                string key = armstr1[0];
+                string[] value = armstr1[1].Split(',');
+
+                string[] value1 = { value[0].Trim('(', ' ', '\''), value[1].Trim(')', ' ', '\'') };
+                key = key.Trim('\'');
+
+                armStandart.Add(key, value1);
+            }
+            return armStandart;
+        }
+
+        private void ErrorMessage(string atrName, bool exit)
+        {
+            DialogResult result = MessageBox.Show($"В блоке parameters неверно задан атрибут {atrName}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!", exit ? MessageBoxButtons.OKCancel: MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (exit&&(result == DialogResult.Cancel))
+            {
+                //
+            }
+        }
 
 
 
