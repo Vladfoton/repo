@@ -25,7 +25,6 @@ namespace Select_obj
         {
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
-
                 AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                 if (attRef != null)
                 {
