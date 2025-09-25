@@ -1,11 +1,7 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
-using Messages;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+
 
 namespace Select_obj
 {
@@ -87,6 +83,9 @@ namespace Select_obj
         }
 
 
+        
+        //_________start setters and getters______________
+        //
         #region setters and getters
         public string Level
         {
@@ -138,6 +137,14 @@ namespace Select_obj
         }
         #endregion setters and getters
 
+        //
+        //_________ end setters and getters_______________
+        
+
+
+        
+        //_________start ConvertersAtributesToData________
+        //
         #region СonvertersAtributesToData
         private Dictionary<string, string[]> ConvertStringAtributeToDictionaryArmStandart(AttributeReference attRef)
         ///
@@ -263,6 +270,10 @@ namespace Select_obj
         }
 
         #endregion СonvertersAtributesToData
+
+        //
+        //_________end ConvertersAtributesToData__________
+        
 
     }
 }
