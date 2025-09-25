@@ -1,7 +1,9 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Geometry;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace Functions
 {
@@ -78,7 +80,7 @@ namespace Functions
         }
 
 
-        public static List<ObjectId> SelectByCross(Transaction acTrans, Document doc, Database db, Editor ed, string typeObjects, string blockName)
+        public static List<ObjectId> SelectBySelFrameAndFilter(Transaction acTrans, Document doc, Database db, Editor ed, string typeObjects, string blockName)
         /// 
         /// Функция выбора пользователем объектов рамкой выбора с фильтрацией если typeObjects= "INSERT,MULTILEADER" - блоки+ выноски
         /// typeObjects="INSERT" -  только блоки при этом для блоков происходит дополнительная фильтрация по имени блока blockName
@@ -112,6 +114,41 @@ namespace Functions
             else
             {
                 ed.WriteMessage("\nВыбор не удался.");
+            }
+
+            return objectIdList;
+        }
+
+        public static List<ObjectId> SelectByCoordAndFilter(Transaction acTrans, Document doc, Database db, BlockReference blockRef, string typeObjects, string blockName)
+        /// 
+        /// Функция выбора пользователем объектов рамкой выбора по координатам блока "property" с фильтрацией если typeObjects= "INSERT,MULTILEADER" - блоки+ выноски
+        /// typeObjects="INSERT" -  только блоки при этом для блоков происходит дополнительная фильтрация по имени блока blockName
+        /// возвращает список Id выбраных и отфильтрованных объектов
+        /// 
+        {
+
+            SelectionFilter filter = new SelectionFilter(new TypedValue[] { new TypedValue(0, typeObjects) });
+            PromptSelectionResult psr = doc.Editor.SelectCrossingWindow(blockRef.Bounds.Value.MinPoint, blockRef.Bounds.Value.MaxPoint, filter); // null - означает без фильтрации
+            // Создаем новый набор выделенных объектов
+
+            List<ObjectId> objectIdList = new List<ObjectId>();
+            if (psr.Status == PromptStatus.OK)
+            {
+                SelectionSet ss1 = psr.Value; // Получаем набор выбранных объектов
+                foreach (SelectedObject acSSObj in ss1)
+                {
+                    if (acSSObj != null) // если в выборке что то есть
+                    {
+                        if (Functions.IsBlockName(acSSObj, blockName, acTrans)) // Если это блок и имя блока blockName
+                        {
+                            objectIdList.Add(acSSObj.ObjectId);
+                        }
+                        else if (typeObjects == "INSERT,MULTILEADER" && acSSObj.ObjectId.ObjectClass.Name == "AcDbMLeader") // Если требуется выбрать выноски и объект является выноской
+                        {
+                            objectIdList.Add(acSSObj.ObjectId);
+                        }
+                    }
+                }
             }
 
             return objectIdList;
