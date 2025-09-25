@@ -1,4 +1,5 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
+using Messages;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace Select_obj
         private Dictionary<string, string[]> vdList; // Словарь ведомость деталей вида {"П10-1", new string[] { "10", "2400", "A500C", "ГОСТ 34028-2016"} (Марка, {Диаметр, Длинна, Класс, Стандарт)
         private float multipleVrs; // Коэффициент умножения расхода арматуры в ВРС (Например 1.1)
         private string projectCode; // Шифр проекта (например 01-1-КЖ)
-        private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C'),"г":('ГОСТ 34028-2016', 'А240'),"в":('ГОСТ 6727-80', 'ВрI)
+        private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private float multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2.0)
 
@@ -36,72 +37,52 @@ namespace Select_obj
                     {
                         case "LEVEL":
                             {
-                                this.Level = attRef.TextString.Trim();
+                                this.Level = ConvertStringAtributeToString(attRef);
                                 break;
                             }
                         case "SPECIFICATION_HEAD":
                             {
-                                this.SpecificationHead = attRef.TextString.Trim() == "1" ? true : false;
+                                this.SpecificationHead = ConvertStringAtributeToBool(attRef);
                                 break;
                             }
                         case "VRS_TYPE":
                             {
-                                this.VrsType = attRef.TextString.Trim() == "1" ? true : false;
+                                this.VrsType = ConvertStringAtributeToBool(attRef);
                                 break;
                             }
                         case "SPECIFICATION_TYPE":
-                            this.SpecificationType = attRef.TextString.Trim() == "1" ? true : false;
+                            this.SpecificationType = ConvertStringAtributeToBool(attRef);
                             break;
                         case "MULTIPLEVRS":
                             {
-                                if (float.TryParse(attRef.TextString.Trim().Replace(',','.'), out float rezult))
-                                {
-                                    this.MultipleVrs = rezult;
-                                }
-                                else
-                                {
-                                    //ErrorMessage();
-                                }
+                                this.MultipleVrs = ConvertStringAtributeToFloat(attRef);
                                 break;
-
                             }
                         case "PROJECTCODE":
                             {
-                                this.ProjectCode = attRef.TextString.Trim();
+                                this.ProjectCode = ConvertStringAtributeToString(attRef);
                                 break;
                             }
                         case "ARM_STANDART":
                             {
-                                this.ArmaturaStandart = ArmStandartRead(attRef.TextString.Trim());
+                                this.ArmaturaStandart = ConvertStringAtributeToDictionaryArmStandart(attRef);
                                 break;
                             }
                         case "CONSTR_NAME":
                             {
-                                this.ConstrName = attRef.TextString.Trim();
+                                this.ConstrName = ConvertStringAtributeToString(attRef);
                                 break;
                             }
                         case "MULTIPLE_DATA":
                             {
-                                this.MultipleData = float.Parse(attRef.TextString.Trim());
+
+                                this.MultipleData = ConvertStringAtributeToFloat(attRef);
                                 break;
                             }
 
                     }
-                    Console.WriteLine(attRef.getTextWithFieldCodes());
-                    //ed.WriteMessage($"\n{attRef.Tag} : {attRef.TextString}");
                 }
             }
-
-
-
-
-
-
-
-            //this.vdList = vdList;
-
-
-
 
         }
 
@@ -140,7 +121,8 @@ namespace Select_obj
         public Dictionary<string, string[]> ArmaturaStandart
         {
             get { return this.armaturaStandart; }
-            set {
+            set
+            {
                 this.armaturaStandart = value;
             }
         }
@@ -156,40 +138,104 @@ namespace Select_obj
         }
         #endregion setters and getters
 
-
-        private Dictionary<string, string[]> ArmStandartRead(string stroka)
+        #region СonvertersAtributesToData
+        private Dictionary<string, string[]> ConvertStringAtributeToDictionaryArmStandart(AttributeReference attRef)
         ///
         /// Функция чтения строки с параметрами арматуры
         /// распознает строку вида 
         ///  "'':('ГОСТ 34028-2016', 'А500C');'г':('ГОСТ 34028-2016', 'А240');'в':('ГОСТ 6727-80', 'ВрI)"
         ///  и возвращает словарь вида key = 'г' , value = {'ГОСТ 34028-2016', 'А240'}
+        ///  'г' - Строковый идентификатор
         ///  
         {
-            string[] armstr = stroka.Split(';');
             Dictionary<string, string[]> armStandart = new Dictionary<string, string[]>(); ;
-            foreach (string s in armstr)
+            string[] armstr = attRef.TextString.Trim().Split(';');// Список стандартов
+            try
             {
-                string[] armstr1 = s.Split(':');
-                string key = armstr1[0];
-                string[] value = armstr1[1].Split(',');
+                
+                
+                foreach (string s in armstr)
+                {
+                    string[] armstr1 = s.Split(':');
+                    string key = armstr1[0];
+                    string[] value = armstr1[1].Split(',');
 
-                string[] value1 = { value[0].Trim('(', ' ', '\''), value[1].Trim(')', ' ', '\'') };
-                key = key.Trim('\'');
+                    string[] value1 = { value[0].Trim('(', ' ', '\''), value[1].Trim(')', ' ', '\'') };
+                    key = key.Trim('\'');
 
-                armStandart.Add(key, value1);
+                    armStandart.Add(key, value1);
+
+                }
+            }
+            catch
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать строку вида \n '':('ГОСТ 34028-2016', 'А500C');'г':('ГОСТ 34028-2016', 'А240');'в':('ГОСТ 6727-80', 'ВрI).\n\n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!");
             }
             return armStandart;
         }
 
-        private void ErrorMessage(string atrName, bool exit)
+        private float ConvertStringAtributeToFloat(AttributeReference attRef)
+        ///
+        /// Функция пытается преобразовать строковый атрибут бока в число типа float
+        /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+        /// 
+
         {
-            DialogResult result = MessageBox.Show($"В блоке parameters неверно задан атрибут {atrName}. \n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!", exit ? MessageBoxButtons.OKCancel: MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            if (exit&&(result == DialogResult.Cancel))
+            if (float.TryParse(attRef.TextString.Trim().Replace(',', '.'), out float rezult))
             {
-                //
+                return rezult;
             }
+            else
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать числовое значение. \n\n Откорректируйте данные и перезапустите программу\n", "Атрибуты блока заданы неверно!");
+                return 0f;
+            }
+            
+
         }
 
+        private bool ConvertStringAtributeToBool(AttributeReference attRef)
+        ///
+        /// Функция пытается преобразовать строковый атрибут бока в Bool
+        /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+        /// 
+        {
+            if (attRef.TextString.Trim() == "1")
+            {
+                return true;
+            }
+            else if (attRef.TextString.Trim() == "0")
+            {
+                return false;
+            }
+            else
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать числовое значение 1 или 0. \n\n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!");
+                return false;
+            }
+
+        }
+
+        private string ConvertStringAtributeToString(AttributeReference attRef)
+        ///
+        /// Функция пытается преобразовать строковый атрибут бока в строку
+        /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+        /// 
+        {
+            string rezult = attRef.TextString.Trim();
+            if (rezult != "")
+            {
+                return rezult;
+            }
+            else
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать непустое значение. \n\n Откорректируйте данные и перезапустите программу", "Атрибуты блока заданы неверно!");
+                return null;
+            }
+
+        }
+
+        #endregion СonvertersAtributesToData
 
 
 
