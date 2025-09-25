@@ -23,7 +23,7 @@ namespace Select_obj
         private string projectCode; // Шифр проекта (например 01-1-КЖ)
         private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
-        private float multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2.0)
+        private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
 
         public Property(BlockReference blockRef, Transaction acTrans)
         {
@@ -76,7 +76,7 @@ namespace Select_obj
                         case "MULTIPLE_DATA":
                             {
 
-                                this.MultipleData = ConvertStringAtributeToFloat(attRef);
+                                this.MultipleData = ConvertStringAtributeToByte(attRef);
                                 break;
                             }
 
@@ -131,7 +131,7 @@ namespace Select_obj
             get { return this.constrName; }
             set { this.constrName = value; }
         }
-        public float MultipleData
+        public byte MultipleData
         {
             get { return this.multipleData; }
             set { this.multipleData = value; }
@@ -176,14 +176,21 @@ namespace Select_obj
 
         private float ConvertStringAtributeToFloat(AttributeReference attRef)
         ///
-        /// Функция пытается преобразовать строковый атрибут бока в число типа float
+        /// Функция пытается преобразовать строковый атрибут бока в положительное число типа float
         /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
         /// 
 
         {
             if (float.TryParse(attRef.TextString.Trim().Replace(',', '.'), out float rezult))
-            {
-                return rezult;
+            {   if (rezult > 0)
+                {
+                    return rezult;
+                }
+                else
+                {
+                    Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать положительное числовое значение. \n\n Откорректируйте данные и перезапустите программу\n", "Атрибуты блока заданы неверно!");
+                    return 0f;
+                }
             }
             else
             {
@@ -196,7 +203,7 @@ namespace Select_obj
 
         private bool ConvertStringAtributeToBool(AttributeReference attRef)
         ///
-        /// Функция пытается преобразовать строковый атрибут бока в Bool
+        /// Функция пытается преобразовать строковый атрибут бока в Bool  "1"- true; "0" - false
         /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
         /// 
         {
@@ -235,12 +242,27 @@ namespace Select_obj
 
         }
 
+        private byte ConvertStringAtributeToByte(AttributeReference attRef)
+        ///
+        /// Функция пытается преобразовать строковый атрибут бока в число типа float
+        /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+        /// 
+
+        {
+            if (Byte.TryParse(attRef.TextString.Trim(), out byte rezult))
+            {   
+                return rezult;
+            }
+            else
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать целое числовое значение (например 2). \n\n Откорректируйте данные и перезапустите программу\n", "Атрибуты блока заданы неверно!");
+                return 0;
+            }
+
+
+        }
+
         #endregion СonvertersAtributesToData
-
-
-
-
-
 
     }
 }
