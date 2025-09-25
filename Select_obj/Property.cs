@@ -29,6 +29,7 @@ namespace Select_obj
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database db)
         {
             this.listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, db, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
                 AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
