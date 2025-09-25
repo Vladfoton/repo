@@ -19,26 +19,27 @@ namespace Functions
             if (acSSObj.ObjectId.ObjectClass.Name == "AcDbBlockReference")// Если объект в выборке является блоком
             {
                 BlockReference blockRef = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
-
-                if (blockRef != null)
                 {
-
-                    BlockTableRecord btr;
-                    if (blockRef.IsDynamicBlock)
+                    if (blockRef != null)
                     {
-                        btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
-                    }
-                    else
-                    {
-                        btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
+
+                        BlockTableRecord btr;
+                        if (blockRef.IsDynamicBlock)
+                        {
+                            btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
+                        }
+                        else
+                        {
+                            btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
+
+                        }
+                        if (btr != null && btr.Name == blockName) // Если имя блока blockName
+                        {
+                            return true;
+
+                        }
 
                     }
-                    if (btr != null && btr.Name == blockName) // Если имя блока blockName
-                    {
-                        return true;
-
-                    }
-
                 }
             }
             return false;
