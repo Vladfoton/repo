@@ -15,141 +15,158 @@ namespace Select_obj.Utils
 {
     public class Database
     {
-        private class ArmType
-        {
-            private byte diametr;
-            private string sufix;
-            private string klass;
-            private string standart;
-            private float massa1m;
-            private ArmType(string diametr, string sufix, string klass, string standart, string massa1m)
-            {
-                // Конструктор класса
-                    private byte .Diametr = diametr;
-                    private string this.Sufix = sufix;
-                    private string this.Klass = klass;
-                    private string this.Standart = standart;
-                    private string this.Massa1m = massa1m;
-
-            //_________start setters and getters______________
-            //
-            #region setters and getters
-            private byte Diametr
-            {
-                get { return this.diametr; }
-                set { this.diametr = ConvertStringAtributeToByte(value, "диаметр", "20"); }
-            }
-            private string Sufix
-            {
-                get { return this.sufix); }
-                set { this.sufix = value; } // Так как суфикс может быть пустым то присваиваем строку напрямую без проверки содержимого
-            }
-            private string Klass
-            {
-                get { return this.klass); }
-                set { this.klass = ConvertStringAtributeToString(value, "Класс арматуры", "A500C"); }
-            }
-
-            private string Standart
-            {
-                get { return this.standart); }
-                set { this.standart = ConvertStringAtributeToString(value, "Стандарт", "ГОСТ 34028-2016"); }
-            }
-
-            private float Massa1m
-            {
-                get { return this.massa1m); }
-                set { this.massa1m = ConvertStringAtributeToFlo(value, "Масса 1 м.п.", "1.208"); }
-            }
-            #endregion setters and getters
-            //
-            //_________ end setters and getters_______________
-
-
-
-
-            //_________start ConvertersAtributesToData________
-            //
-            #region СonvertersStringToData
-
-            private byte ConvertStringAtributeToByte(string strdata, string parametrName, string example)
-            ///
-            /// Функция пытается преобразовать строку в число типа byte
-            /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
-            /// 
-
-            {
-                if (Byte.TryParse(strdata.Trim(), out byte rezult))
-                {
-                    return rezult;
-                }
-                else
-                {
-                    Messages.Message.MessageBoxNoExit($"\nВ блоке Armstandarts неверно задан {parametrName} {strdata}. Необходимо указать положительное целое числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
-                    return 0;
-                }
-            }
-
-            private string ConvertStringAtributeToString(string strdata, string parametrName, string example)
-            ///
-            /// Функция пытается преобразовать строку в строку
-            /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
-            /// 
-            {
-                string rezult = strdata.Trim();
-                if (rezult != "")
-                {
-                    return rezult;
-                }
-                else
-                {
-                    Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан {parametrName} {strdata}. Необходимо указать непустую строку (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
-                    return null;
-                }
-            }
-
-            private float ConvertStringAtributeToFloat(string strdata, string parametrName, string example)
-            ///
-            /// Функция пытается преобразовать строку в положительное число типа float
-            /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
-            /// 
-
-            {
-                if (float.TryParse(strdata.Trim().Replace(',', '.'), out float rezult))
-                {
-                    if (rezult > 0)
-                    {
-                        return rezult;
-                    }
-                    else
-                    {
-                        Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан  {parametrName} {strdata}. Необходимо указать ПОЛОЖИТЕЛЬНОЕ числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
-                        return 0f;
-                    }
-                }
-                else
-                {
-                    Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан атрибут  {parametrName} {strdata}.  Необходимо указать числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
-                    return 0f;
-                }
-
-
-            }
-
-            #endregion СonvertersStringToData
-            //
-            //_________ end СonvertersStringToData____________
-        }
-        }
 
 
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         Dictionary<string, Dictionary<byte, ArmType>> armSortament; //сортамент арматуры 
+        public Database()
+        {
+            armSortament.Add("г", new Dictionary { 10, ArmType("10", "г", "A240", "ГОСТ 2222", "1.145") });
+                }
+    }
+
+public class ArmType
+{
+    private byte diametr;
+    private string sufix;
+    private string klass;
+    private string standart;
+    private float massa1m;
+    private bool isOK;
+    private ArmType(string diametr, string sufix, string klass, string standart, string massa1m)
+    {
+        // Конструктор класса
+        this.isOK = true;
+        this.Diametr = ConvertStringAtributeToByte(diametr, "диаметр", "20"); ;
+        this.Sufix = sufix;
+        this.Klass = klass;
+        this.Standart = standart;
+        this.Massa1m = ConvertStringAtributeToFloat(massa1m, "Масса 1 м.п.", "1.208");
+        if(isOK)
+            {
+                return this;
+            }
+         else 
+            {
+                return null;
+            }
+    }
+    //_________start setters and getters______________
+    //
+    #region setters and getters
+    private byte Diametr
+    {
+        get { return this.diametr; }
+        set { this.diametr = value; }
+    }
+    private string Sufix
+    {
+        get { return this.sufix; }
+        set { this.sufix = value; } // Так как суфикс может быть пустым то присваиваем строку напрямую без проверки содержимого
+    }
+    private string Klass
+    {
+        get { return this.klass; }
+        set { this.klass = ConvertStringAtributeToString(value, "Класс арматуры", "A500C"); }
+    }
+
+    private string Standart
+    {
+        get { return this.standart; }
+        set { this.standart = ConvertStringAtributeToString(value, "Стандарт", "ГОСТ 34028-2016"); }
+    }
+
+    private float Massa1m
+    {
+        get { return this.massa1m; }
+        set { this.massa1m = value; }
+    }
+    #endregion setters and getters
+    //
+    //_________ end setters and getters_______________
 
 
-        armSortament.Add("г", new Dictionary{10, ArmType("10","г","A240","ГОСТ 2222", "1.145")})
+
+
+    //_________start ConvertersAtributesToData________
+    //
+    #region СonvertersStringToData
+
+    private byte ConvertStringAtributeToByte(string strdata, string parametrName, string example)
+    ///
+    /// Функция пытается преобразовать строку в число типа byte
+    /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+    /// 
+
+    {
+        if (Byte.TryParse(strdata.Trim(), out byte rezult))
+        {
+            return rezult;
+        }
+        else
+        {
+            Messages.Message.MessageBoxNoExit($"\nВ блоке Armstandarts неверно задан {parametrName} {strdata}. Необходимо указать положительное целое числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+                this.isOK = false;
+            return 0;
+        }
+    }
+
+    private string ConvertStringAtributeToString(string strdata, string parametrName, string example)
+    ///
+    /// Функция пытается преобразовать строку в строку
+    /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+    /// 
+    {
+        string rezult = strdata.Trim();
+        if (rezult != "")
+        {
+            return rezult;
+        }
+        else
+        {
+            Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан {parametrName} {strdata}. Необходимо указать непустую строку (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+            this.isOK = false;
+                return null;
+        }
+    }
+
+    private float ConvertStringAtributeToFloat(string strdata, string parametrName, string example)
+    ///
+    /// Функция пытается преобразовать строку в положительное число типа float
+    /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
+    /// 
+
+    {
+        if (float.TryParse(strdata.Trim().Replace(',', '.'), out float rezult))
+        {
+            if (rezult > 0)
+            {
+                return rezult;
+            }
+            else
+            {
+                Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан  {parametrName} {strdata}. Необходимо указать ПОЛОЖИТЕЛЬНОЕ числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+                this.isOK = false;
+                    return 0f;
+            }
+        }
+        else
+        {
+            Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан атрибут  {parametrName} {strdata}.  Необходимо указать числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+            this.isOK = false;
+            return 0f;
+        }
+
 
     }
 
+    #endregion СonvertersStringToData
+    //
+    //_________ end СonvertersStringToData____________
 }
+
+}
+
+
+
 
