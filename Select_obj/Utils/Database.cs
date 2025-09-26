@@ -1,4 +1,5 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+﻿using Autodesk.AutoCAD.ApplicationServices.Core;
+using Autodesk.AutoCAD.DatabaseServices;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -21,7 +22,12 @@ namespace Select_obj.Utils
         Dictionary<string, Dictionary<byte, ArmType>> armSortament; //сортамент арматуры 
         public Database()
         {
-            armSortament.Add("г", new Dictionary { 10, ArmType("10", "г", "A240", "ГОСТ 2222", "1.145") });
+            byte d = 10;
+            ArmType armtype = ArmType.Create("10", "г", "A240", "ГОСТ 2222", "1.145");
+            Dictionary<byte, ArmType> aa= new Dictionary<byte, ArmType>();
+            aa.Add(d, armtype);
+
+            armSortament.Add("г", aa);
                 }
     }
 
@@ -32,8 +38,24 @@ public class ArmType
     private string klass;
     private string standart;
     private float massa1m;
-    private bool isOK;
-    private ArmType(string diametr, string sufix, string klass, string standart, string massa1m)
+
+
+        public static ArmType Create(string diametr, string sufix, string klass, string standart, string massa1m)
+        {
+            bool isOK = true;
+            byte diametr_ = ConvertStringAtributeToByte(diametr, "диаметр", "20"); ;
+            string sufix_ = sufix;
+            string klass_ = klass;
+            string standart_ = standart;
+            float massa1m_ = ConvertStringAtributeToFloat(massa1m, "Масса 1 м.п.", "1.208");
+            if (isOK)
+            {
+                return new ArmType(diametr, sufix, klass, standart, massa1m);
+            }
+            else { return null; }
+
+        }
+    public ArmType(string diametr, string sufix, string klass, string standart, string massa1m)
     {
         // Конструктор класса
         this.isOK = true;
@@ -42,14 +64,7 @@ public class ArmType
         this.Klass = klass;
         this.Standart = standart;
         this.Massa1m = ConvertStringAtributeToFloat(massa1m, "Масса 1 м.п.", "1.208");
-        if(isOK)
-            {
-                return this;
-            }
-         else 
-            {
-                return null;
-            }
+
     }
     //_________start setters and getters______________
     //
