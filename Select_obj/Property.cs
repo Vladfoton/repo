@@ -1,4 +1,6 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.Geometry;
 using System;
 using System.Collections.Generic;
 
@@ -21,11 +23,15 @@ namespace Select_obj
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
 
-        public Property(BlockReference blockRef, Transaction acTrans)
+        public List<ObjectId> listOfLeadersAndBlocks;
+
+
+        public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database db)
         {
+            this.listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, db, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
-
                 AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
                 if (attRef != null)
                 {
@@ -135,14 +141,15 @@ namespace Select_obj
             get { return this.multipleData; }
             set { this.multipleData = value; }
         }
+
         #endregion setters and getters
 
         //
         //_________ end setters and getters_______________
-        
 
 
-        
+
+
         //_________start ConvertersAtributesToData________
         //
         #region СonvertersAtributesToData
