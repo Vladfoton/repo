@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace Select_obj
 {
     /// <summary>
-    /// Класс Property с параметрами для расчета армирования
+    /// Класс Property с параметрами для формирования спецификаций и ВРС
     /// </summary>
     public class Property
     {
