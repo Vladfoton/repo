@@ -3,8 +3,9 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using Select_obj;
+using Select_obj.Utils;
 using System.Collections.Generic;
-
+using System.Security.Cryptography;
 
 
 
@@ -56,6 +57,26 @@ namespace Select_Parameters
                 }
              acTrans.Commit();
             }
+
+            DatabaseProject database = new DatabaseProject();
+            foreach( KeyValuePair<string, Dictionary < byte, ArmType >> pair in database.armSortament)
+            {
+                string sufix = pair.Key;
+                Dictionary<byte, ArmType> arm = pair.Value;
+                foreach(KeyValuePair<byte, ArmType> pair1 in arm)
+                {
+                    byte diametr = pair1.Key;
+                    string klass = pair1.Value.Klass;
+                    string standart = pair1.Value.Standart;
+                    byte diametr1 = pair1.Value.Diametr;
+                    float massa = pair1.Value.Massa1m;
+                    ed.WriteMessage($"\nSufix: {sufix}  Диаметр {diametr1}  Класс {klass}  Стандарт {standart} масса 1п.м. {massa}");
+
+                }
+            }
+
+
+
 
 
 

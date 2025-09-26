@@ -52,6 +52,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ArmType.cs" />
     <Compile Include="Utils\Database.cs" />
     <Compile Include="Utils\Functions.cs" />
     <Compile Include="Utils\Messages.cs" />
