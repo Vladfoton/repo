@@ -45,14 +45,50 @@ namespace Functions
             return false;
         }
 
-
-        public static List<BlockReference> SelectAllBlocks(Document doc, Database db, Editor ed)
+        public static bool IsBlockNameById(ObjectId objId, string blockName, Transaction acTrans)
         ///
-        /// функция выбирает все объекты BlockReference в файле и возвращает список этих объектов
+        /// функция проверяет имя блока выбранного объекта acSSObj и возвращает true если объект является блоком и его имя 
+        /// совпадает с blockName
         /// 
         {
-            // Создаем коллекцию для хранения найденных блоков
-            List<BlockReference> blockReferences = new List<BlockReference>();
+            if (objId.ObjectClass.Name == "AcDbBlockReference")// Если объект в выборке является блоком
+            {
+                BlockReference blockRef = acTrans.GetObject(objId, OpenMode.ForRead) as BlockReference;
+                {
+                    if (blockRef != null)
+                    {
+
+                        BlockTableRecord btr;
+                        if (blockRef.IsDynamicBlock)
+                        {
+                            btr = (BlockTableRecord)acTrans.GetObject(blockRef.DynamicBlockTableRecord, OpenMode.ForRead);
+                        }
+                        else
+                        {
+                            btr = (BlockTableRecord)acTrans.GetObject(blockRef.BlockTableRecord, OpenMode.ForRead);
+
+                        }
+                        if (btr != null && btr.Name == blockName) // Если имя блока blockName
+                        {
+                            return true;
+
+                        }
+
+                    }
+                }
+            }
+            return false;
+        }
+
+
+        public static List<string> SelectDataBlocks(Document doc, Database db, Editor ed, string blockName)
+        ///
+        /// функция находит в пространстве модели первый попавшийся BlockReference  с именем blockName 
+        ///  и возвращает список атрибутов этого блока.
+        ///  
+        {
+            
+
 
             using (Transaction tx = db.TransactionManager.StartTransaction())
             {
@@ -61,22 +97,41 @@ namespace Functions
                 BlockTableRecord ms = (BlockTableRecord)tx.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
 
                 foreach (ObjectId objId in ms)
+
                 {
+                    List<string> result = new List<string>();
                     // Открываем объект для чтения
                     using (Entity obj = (Entity)tx.GetObject(objId, OpenMode.ForRead))
                     {
                         // Проверяем тип объекта
-                        if (obj is BlockReference blockRef)
+                        if (IsBlockNameById(objId,blockName,tx))
                         {
-                            // Если это BlockReference, добавляем его в список
-                            blockReferences.Add(blockRef);
+
+                            BlockReference blockRef1 = tx.GetObject(objId, OpenMode.ForRead) as BlockReference;
+
+                            foreach (ObjectId attRefId in blockRef1.AttributeCollection)  // Перебор атрибутов блока
+                            {
+                                AttributeReference attRef = tx.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
+                                if (attRef != null)
+                                {
+                                    result.Add(attRef.TextString);
+
+                                }
+                            }
+
+                            if (result.Count > 0)
+                            {
+                                tx.Commit(); // Завершаем транзакцию
+                                return result;
+                            }
+
                         }
                     }
                 }
 
                 tx.Commit(); // Завершаем транзакцию
             }
-            return blockReferences;
+            return null;
 
         }
 
@@ -153,6 +208,40 @@ namespace Functions
             }
 
             return objectIdList;
+        }
+
+        public static List<BlockReference> SelectAllBlocks(Document doc, Database db, Editor ed)
+        ///
+        /// функция выбирает все объекты BlockReference в пространстве модели и возвращает список этих объектов
+        ///  
+        {
+            // Создаем коллекцию для хранения найденных блоков
+            List<BlockReference> blockReferences = new List<BlockReference>();
+
+            using (Transaction tx = db.TransactionManager.StartTransaction())
+            {
+                // Получаем блоки из текущего пространства листа (Model Space)
+                // Если нужно искать в другом пространстве, используйте другую переменную (например, PaperSpace)
+                BlockTableRecord ms = (BlockTableRecord)tx.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
+
+                foreach (ObjectId objId in ms)
+                {
+                    // Открываем объект для чтения
+                    using (Entity obj = (Entity)tx.GetObject(objId, OpenMode.ForRead))
+                    {
+                        // Проверяем тип объекта
+                        if (obj is BlockReference blockRef)
+                        {
+                                blockReferences.Add(blockRef);
+                        }
+                    }
+                    ed.WriteMessage($"\nLen {blockReferences.Count}   Block  {blockReferences[0].Name}");
+                }
+                //ed.WriteMessage($"\nLen {blockReferences.Count}   Block  {blockReferences[0].Name}");
+                tx.Commit(); // Завершаем транзакцию
+            }
+            return blockReferences;
+
         }
 
 
