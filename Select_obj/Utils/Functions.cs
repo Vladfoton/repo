@@ -1,9 +1,7 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
-using Autodesk.AutoCAD.Geometry;
 using System.Collections.Generic;
-using System.Reflection;
 
 namespace Functions
 {
@@ -81,17 +79,14 @@ namespace Functions
         }
 
 
-        public static List<string> SelectDataBlocks(Document doc, Database db, Editor ed, string blockName)
+        public static List<string> SelectDataBlocks(Transaction tx, Document doc, Database db, Editor ed, string blockName)
         ///
         /// функция находит в пространстве модели первый попавшийся BlockReference  с именем blockName 
         ///  и возвращает список атрибутов этого блока.
         ///  
         {
-            
 
 
-            using (Transaction tx = db.TransactionManager.StartTransaction())
-            {
                 // Получаем блоки из текущего пространства листа (Model Space)
                 // Если нужно искать в другом пространстве, используйте другую переменную (например, PaperSpace)
                 BlockTableRecord ms = (BlockTableRecord)tx.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
@@ -104,7 +99,7 @@ namespace Functions
                     using (Entity obj = (Entity)tx.GetObject(objId, OpenMode.ForRead))
                     {
                         // Проверяем тип объекта
-                        if (IsBlockNameById(objId,blockName,tx))
+                        if (IsBlockNameById(objId, blockName, tx))
                         {
 
                             BlockReference blockRef1 = tx.GetObject(objId, OpenMode.ForRead) as BlockReference;
@@ -121,19 +116,15 @@ namespace Functions
 
                             if (result.Count > 0)
                             {
-                                tx.Commit(); // Завершаем транзакцию
                                 return result;
                             }
 
                         }
                     }
                 }
+                return null;
 
-                tx.Commit(); // Завершаем транзакцию
             }
-            return null;
-
-        }
 
 
         public static List<ObjectId> SelectBySelFrameAndFilter(Transaction acTrans, Document doc, Database db, Editor ed, string typeObjects, string blockName)
@@ -232,7 +223,7 @@ namespace Functions
                         // Проверяем тип объекта
                         if (obj is BlockReference blockRef)
                         {
-                                blockReferences.Add(blockRef);
+                            blockReferences.Add(blockRef);
                         }
                     }
                     ed.WriteMessage($"\nLen {blockReferences.Count}   Block  {blockReferences[0].Name}");
@@ -244,6 +235,24 @@ namespace Functions
 
         }
 
+
+        public static Dictionary<string, string> ReadBlockAtr(Transaction acTrans, BlockReference blockRef)
+        /// Функция Считывает атрибуты блоков  и возвращает словарь атрибутов вида Tag:Value
+        {
+            Dictionary<string, string> rezult = new Dictionary<string, string>();
+
+            foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
+            {
+                AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
+                if (attRef != null)
+                {
+                    rezult.Add(attRef.Tag, attRef.TextString);
+                }
+            }
+            return rezult;
+
+
+        }
 
     }
 }

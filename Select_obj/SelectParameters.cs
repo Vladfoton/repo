@@ -57,7 +57,14 @@ namespace Select_Parameters
                     }
                 }
 
-             acTrans.Commit();
+                List<string> aaa = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры");
+
+                if(aaa!=null && aaa.Count > 0 )
+                    ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
+                    ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
+                    ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
+
+                acTrans.Commit();
             }
 
             //DatabaseProject database = new DatabaseProject();
@@ -77,9 +84,9 @@ namespace Select_Parameters
             //    }
             //}
 
-            List<string> aaa = Functions.Functions.SelectDataBlocks(acDoc, acCurDb, ed, "Параметры_арматуры");
-            ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
-            ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
+            //List<string> aaa = Functions.Functions.SelectDataBlocks(acDoc, acCurDb, ed, "Параметры_арматуры");
+            //ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
+            //ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
             //ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
 
 
