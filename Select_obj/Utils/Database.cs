@@ -14,7 +14,8 @@ namespace Select_obj.Utils
     {
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
-        
+        public Dictionary<string,Tuple<ArmType,float>> vedDetaley = new Dictionary<string, Tuple<ArmType, float>>();  //Ведомость деталей
+
         public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)
         {
             Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
