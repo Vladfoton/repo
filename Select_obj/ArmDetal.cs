@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Select_obj.Utils;
+using System;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text.RegularExpressions;
+
 
 namespace Select_obj
 {
@@ -12,39 +14,41 @@ namespace Select_obj
         // TODO добавить возможность формирования из базы данных (получение из блока autocad)
 
         private string marka;
-        //private ArmType armType;
+        private ArmType armType;
         private uint length;
         private float massa;
         private bool isVedomostDetaley; // Если позиция в ведомости деталей то true 
         private static bool isOK; // Служебная переменная контроля распознавания данных
-        //TODO Доделать ArmDetal
-        public static ArmDetal Create(string marka , string length1)
+        public static ArmDetal Create(string marka , string length, AcadDatabase db)
         {
-            private string marka_ = marka;
-            
-            private byte diametr1 = GetDiametr(marka_);
-            if (diametr1 == 0) 
+           
+            byte diametr = GetDiametr(marka);
+            if (diametr == 0) 
             {
             return null; 
             }
-            private string sufix = GetSufix(marka1);
-            if(!isOK) 
+            string sufix = GetSufix(marka);
+            if(!isOK)
             { 
             return null; 
             }
+            uint lengthUInt = GetLength(marka, length);
+            if(lengthUInt == 0) { return null; }
 
-            private uint lengthUInt = GetLength(marka1, length1);
-            
-            return ArmDetal(marka1, length1)
+            ArmType armType = GetMassa1pm(marka, sufix, diametr, db);
+            if (armType == null) { return null; }
+
+            return new ArmDetal(marka, diametr, sufix,lengthUInt,armType, db);
             
         }
-        public ArmDetal(string marka, string length)
+        private ArmDetal(string marka, byte diametr, string sufix, uint length, ArmType armType, AcadDatabase db)
 
         {
+
             this.Marka = marka;
-            //this.ArmType = armType;
-            this.Length = GetLength(marka, length);
-            this.massa = this.Length * ArmType.Massa1m; ;
+            this.ArmType = armType;
+            this.Length = length;
+            this.Massa = this.Length * this.ArmType.Massa1m;
             this.isVedomostDetaley = Regex.IsMatch(this.Marka, pattern);
         }
 
@@ -70,6 +74,7 @@ namespace Select_obj
         public float Massa
         {
             get { return this.massa; }
+            private set { this.massa = value; }
         }
 
         public bool IsVedomostDetaley
@@ -144,6 +149,32 @@ namespace Select_obj
                 return "";
             }
 
+        }
+
+        private static ArmType GetMassa1pm(string marka, string sufix, byte diametr, AcadDatabase db)
+        {
+            isOK = true;
+            if (db.armSortaments.ContainsKey(sufix))
+            {
+                if (db.armSortaments[sufix].ContainsKey(diametr))
+                {
+                    return db.armSortaments[sufix][diametr];
+
+                }
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+                    isOK = false;
+                    return null;
+                }
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+                isOK = false;
+                return null;
+
+            }
         }
 
     }
