@@ -14,14 +14,14 @@ namespace Select_obj.Utils
     {
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
-        public Dictionary<string,Tuple<ArmType,float>> vedDetaley = new Dictionary<string, Tuple<ArmType, float>>();  //Ведомость деталей
+        public Dictionary<string,string> vedDetaley = new Dictionary<string, string>();  //Ведомость деталей
 
         public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)
         {
             Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
-            armSortaments = CreateArmSortament(armStandartDict);
-
-
+            this.armSortaments = CreateArmSortament(armStandartDict);
+            vedDetaley = Functions.Functions.SelectAllBlocksByPattern(acTrans, acDoc, acCurDb, ed, "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*"); //Ведомость деталей
+            // TODO доделать
         }
 
 
@@ -131,6 +131,12 @@ namespace Select_obj.Utils
                     ed.WriteMessage($"\nДиаметр: {armType.Diametr}, Класс: {armType.Klass}, Стандарт: {armType.Standart},  Масса 1п.м. {armType.Massa1m}");
                 }
             }
+            ed.WriteMessage($"\n\nВедомость деталей :");
+            foreach (KeyValuePair<string, string> detal in this.vedDetaley)
+            {
+                ed.WriteMessage($"\nМарка: {detal.Key}, Длинна: {detal.Value}");
+            }
+
 
 
 

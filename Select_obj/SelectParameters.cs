@@ -35,7 +35,8 @@ namespace Select_Parameters
 
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
-                //PromptSelectionResult acSSPrompt = acDoc.Editor.GetSelection();
+                
+
                 List<ObjectId> objectIdList = Functions.Functions.SelectBySelFrameAndFilter(acTrans, acDoc, acCurDb, ed, "INSERT", "parameters");//выбор объектов блок с именем "parameters"
                 foreach (ObjectId acSSObjId in objectIdList)
                 {

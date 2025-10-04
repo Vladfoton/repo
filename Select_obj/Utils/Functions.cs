@@ -1,7 +1,10 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Runtime;
+using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace Functions
 {
@@ -232,6 +235,7 @@ namespace Functions
         {
             Dictionary<string, string> rezult = new Dictionary<string, string>();
 
+
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
                 AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
@@ -240,9 +244,66 @@ namespace Functions
                     rezult.Add(attRef.Tag, attRef.TextString);
                 }
             }
-            if (rezult !=null && rezult.Count > 0)
+            if (rezult != null && rezult.Count > 0)
                 return rezult;
             return null;
+        }
+
+
+        public static Dictionary<string, string> SelectAllBlocksByPattern(Transaction acTrans, Document doc, Database db, Editor ed, string pattern)
+
+        {
+            Dictionary<string, string> rezult = new Dictionary<string, string>();
+
+            BlockTable acBlkTbl = acTrans.GetObject(db.BlockTableId, OpenMode.ForRead) as BlockTable;
+
+            // Получите блок по имени (замените "ВашеИмяБлока" на реальное имя)
+            //string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*";
+            //if (acBlkTbl.Has(blockName))
+            //{
+                //ObjectId blockId = acBlkTbl[blockName];
+
+                BlockTableRecord space = (BlockTableRecord)acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
+                // Найдите ссылки на этот блок в пространстве модели
+                //BlockTableSpace space = acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead) as BlockTableSpace;
+                foreach (ObjectId objId in space)
+                {
+                    using (Entity obj = (Entity)acTrans.GetObject(objId, OpenMode.ForRead))
+                        if (obj is BlockReference blockRef && Regex.IsMatch(blockRef.Name, pattern))
+                    {
+                        // Проверьте, есть ли у блока атрибуты
+                        if (blockRef.AttributeCollection != null && blockRef.AttributeCollection.Count > 0)
+                        {
+                            System.Windows.Forms.MessageBox.Show($"Атрибуты для блока '{blockRef.Name}' (ID: {blockRef.Id.Handle.ToString()}):");
+
+                            // Итерируйте по атрибутам блока
+                            foreach (ObjectId attrId in blockRef.AttributeCollection)
+                            {
+                                    AttributeReference attribute = acTrans.GetObject(attrId, OpenMode.ForRead) as AttributeReference;
+                                    if (attribute != null)
+                                {
+                                    System.Windows.Forms.MessageBox.Show($"  Тег: {attribute.Tag}, Значение: {attribute.TextString}");
+                                        rezult.Add(blockRef.Name, attribute.TextString);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            System.Windows.Forms.MessageBox.Show($"У блока '{blockRef.Name}' (ID: {blockRef.Id.Handle.ToString()}) нет атрибутов.");
+                        }
+                    }
+                }
+            //}
+            //else
+            //{
+            //    System.Windows.Forms.MessageBox.Show($"Блок с именем '{blockName}' не найден.");
+            //}
+
+            return rezult;
+
+
+
+
         }
 
     }
