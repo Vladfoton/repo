@@ -1,86 +1,139 @@
-﻿using System.Collections.Generic;
+﻿using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Security.Policy;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace Select_obj.Utils
 {
-    public class DatabaseProject
+    public class AcadDatabase
     {
-
-
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
-        public Dictionary<string, Dictionary<byte, ArmType>> armSortament = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
-        public DatabaseProject()
+        public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
+        
+        public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)
         {
-            Dictionary<byte, ArmType> armlist = new Dictionary<byte, ArmType>();
-            string aa = "г;А240;ГОСТ30240-2016;(4,0.099);(5,0.154);(6,0.222);(8,0.395);(10,0.617);(12,0.888);(14,1.208);(16,1.578);(18,1.998);(20,2.466);(22,2.984);(25,3.853);(28,4.834);(32,6.313);(36,7.99);(40,9.865)";
+            Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
+            armSortaments = CreateArmSortament(armStandartDict);
 
-            string[] aaa = aa.Split(';');
-            List<string> numbersList = new List<string>(aaa);
-            string sufix = numbersList[0];
-            string klass = numbersList[1];
-            string standart = numbersList[2];
-            numbersList.RemoveRange(0, 3);
-            foreach (string elem in numbersList)
-            {
-                string[] bbb = elem.Split(',');
-                string diametr = bbb[0].Trim(new char[] { '(', ')', ' ' });
-                string massa = bbb[1].Trim(new char[] { '(', ')', ' ' });
-                ArmType armtype = ArmType.Create(diametr, sufix, klass, standart, massa);
-                armlist.Add(byte.Parse(diametr), armtype);
-            }
-            armSortament.Add(sufix, armlist);
+
         }
 
 
 
-
-
-
-
-        private Dictionary<byte, ArmType> CreateArmSortament(string armData)
+        private Dictionary<string, Dictionary<byte, ArmType>> CreateArmSortament(Dictionary<string, string> armDataDict)
         ///
-        /// Функция распознает строку с данными  вида 
-        /// "г;А240;ГОСТ30240-2016;(4,0.099);(5,0.154);(6,0.222)";
-        /// и возвращает словарь  вида <суфикс>: {<диаметр>: ArmType}
+        /// Функция распознает строки значений словаря с данными  вида 
+        /// {<Имя_атрибута>: "г;А240;ГОСТ30240-2016;(4,0.099);(5,0.154);(6,0.222)"};
+        /// и возвращает словарь вида {<суфикс>: {<диаметр>: ArmType}}
         /// 
         {
-            Dictionary<byte, ArmType> armlist = new Dictionary<byte, ArmType>();
-            string[] armDataList = armData.Split(';'); // список данных
-            if (armDataList.Length > 3)
+            Dictionary<string, Dictionary<byte, ArmType>> rezult = new Dictionary<string, Dictionary<byte, ArmType>>();
+            foreach (string armData in armDataDict.Values)
             {
-                List<string> armDiametrsList = new List<string>(armDataList);
-                string sufix = armDiametrsList[0]; // Суфикс
-                string klass = armDiametrsList[1]; // Класс
-                string standart = armDiametrsList[2]; // Стандарт
-                armDiametrsList.RemoveRange(0, 3);
-                foreach (string armDiametr in armDiametrsList)
+                Dictionary<byte, ArmType> armDict = new Dictionary<byte, ArmType>();
+                string[] armDataList = armData.Split(';'); // список данных
+
+                if (armDataList.Length > 3)
                 {
-                    string[] armDiamMassa = armDiametr.Split(',');
-                    string diametr = armDiamMassa[0].Trim(new char[] { '(', ')', ' ' });
-                    string massa = armDiamMassa[1].Trim(new char[] { '(', ')', ' ' });
-                    try
+                    List<string> armDiametrsList = new List<string>(armDataList);
+                    string sufix = armDiametrsList[0]; // Суфикс
+                    string klass = armDiametrsList[1]; // Класс
+                    string standart = armDiametrsList[2]; // Стандарт
+                    if (klass == "")
                     {
-                        ArmType armtype = ArmType.Create(diametr, sufix, klass, standart, massa);
-                        armlist.Add(byte.Parse(diametr), armtype);
+                        
+                        Messages.Message.MessageBoxNoExit($"В строке {armData} не задан параметр Klass.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например A500С). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_арматуры\" заданы неверно!");
+                        continue; //Если класс или стандарт незаполнены то этот вид арматуры не добавляется
                     }
-                    catch
+
+                    if (standart == "")
+                    { //Если класс или стандарт незаполнены то этот вид арматуры не добавляется
+                        Messages.Message.MessageBoxNoExit($"В строке {armData} не задан параметр Standart.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например ГОСТ 30240-2016). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_арматуры\" заданы неверно!");
+                        continue;
+                    }
+
+                    armDiametrsList.RemoveRange(0, 3);
+                    foreach (string armDiametr in armDiametrsList)
                     {
-                        Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{armData} /n Ошибка произошла  на следующих распознаных исходных данных: /n суфикс {sufix}, Класс {klass}, Стандарт {standart}, Диметр {diametr}, Масса {massa} /n/n Данный диаметр арматуры не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
+                        string[] armDiamMassa = armDiametr.Split(',');
+                        if (armDiamMassa.Length == 2)
+                        {
+                            string diametr = armDiamMassa[0].Trim(new char[] { '(', ')', ' ' });
+                            string massa = armDiamMassa[1].Trim(new char[] { '(', ')', ' ' });
+                            try
+                            {
+                                ArmType armtype = ArmType.Create(diametr, sufix, klass, standart, massa);
+                                if (armtype != null)
+                                {
+                                    armDict.Add(byte.Parse(diametr), armtype);
+                                }
+                                else
+                                {
+                                    throw new Exception("\n\n Ошибка данных в блоке \"Параметры_арматуры\"");
+                                }
+
+                            }
+                            catch
+                            {
+                                Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{armData} \n\n Ошибка произошла  на следующих распознаных исходных данных: \n суфикс {sufix}, Класс {klass}, Стандарт {standart}, Диметр {diametr}, Масса {massa} \n\n Данный диаметр арматуры не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
+                            }
+                        }
+                        else
+                        {
+                            Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{armData} \n\n Ошибка произошла  на следующих распознаных исходных данных: \n суфикс {sufix}, Класс {klass}, Стандарт {standart}, группа (диаметр, масса): {armDiametr} \n\n Данный диаметр арматуры не распознан и не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
+                            continue ;
+                        }
                     }
+
+                    if (rezult.ContainsKey(sufix))
+                    {
+                        rezult[sufix] = armDict;
+                    }
+                    else
+                    {
+                        rezult.Add(sufix, armDict);
+                    }
+
                 }
-                return armlist;
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"В строке данных {armData} в блоке \"Параметры_арматуры\" отсутствуют необходимые данные (В строке менее четырех параметров)\n Данный класс арматуры не будет добавлен в базу данных/n ", "Ошибка в блоке \"Параметры_арматуры\" ");
+                    return null;
+                }
+
+
+
             }
-            else
-            {
-                Messages.Message.MessageBoxNoExit($"В строке данных {armData} в блоке \"Параметры_арматуры\" отсутствуют необходимые данные (В строке менее четырех параметров)\n Данный класс арматуры не будет добавлен в базу данных/n " , "Ошибка в блоке \"Параметры_арматуры\" ");
-                return null;
-            }
+            return rezult;
+
+
+
 
         }
+    
 
-        
+
+        public void PrintData(Editor ed)
+        {
+            ed.WriteMessage($"\n\nАрматурный сортамент :");
+            foreach (KeyValuePair<string, Dictionary<byte, ArmType>> armSortament in this.armSortaments)
+            {
+                ed.WriteMessage($"\n\nSufix: {armSortament.Key}  :\n");
+                Dictionary<byte, ArmType> dataArm = armSortament.Value;
+                foreach (ArmType armType in dataArm.Values)
+                {
+                    ed.WriteMessage($"\nДиаметр: {armType.Diametr}, Класс: {armType.Klass}, Стандарт: {armType.Standart},  Масса 1п.м. {armType.Massa1m}");
+                }
+            }
 
 
+
+        }
     }
 }
 

@@ -20,10 +20,14 @@ namespace Select_obj
 
         public static ArmType Create(string diametr, string sufix, string klass, string standart, string massa1m)
         {
+            isOK = true;
             byte diametr_ = ConvertStringAtributeToByte(diametr, "Диаметр", "14");
+            if (diametr_ == 0) return null;
             string sufix_  = sufix;
             string klass_ = ConvertStringAtributeToString(klass, "Класс", "А500С");
+            if (klass == null) return null;
             string standart_ = ConvertStringAtributeToString(standart, "Стандарт", "ГОСТ 34028-2016");
+            if (standart_ == null) return null;
             float massa1m_ = ConvertStringAtributeToFloat(massa1m, "Масса 1п.м.", "1.208");
             if (isOK)
             {
@@ -92,6 +96,7 @@ namespace Select_obj
         /// 
 
         {
+            isOK = true;
             if (Byte.TryParse(strdata.Trim(), out byte rezult))
             {
                 return rezult;
@@ -110,6 +115,7 @@ namespace Select_obj
         /// в случае ошибки выводит сообщение об ошибке и завершает работу программы
         /// 
         {
+            isOK = true;
             string rezult = strdata.Trim();
             if (rezult != "")
             {
@@ -117,7 +123,7 @@ namespace Select_obj
             }
             else
             {
-                Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан {parametrName} {strdata}. Необходимо указать непустую строку (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+                Messages.Message.MessageBoxNoExit($"\nВ блоке Armstandarts неверно задан параметр  {parametrName} {strdata}. Необходимо указать непустую строку (например {example}). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
                 isOK = false;
                 return null;
             }
@@ -130,6 +136,7 @@ namespace Select_obj
         /// 
 
         {
+            isOK = true;
             if (float.TryParse(strdata.Trim().Replace(',', '.'), out float rezult))
             {
                 if (rezult > 0)
@@ -138,14 +145,15 @@ namespace Select_obj
                 }
                 else
                 {
-                    Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан  {parametrName} {strdata}. Необходимо указать ПОЛОЖИТЕЛЬНОЕ числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+                   
+                    Messages.Message.MessageBoxNoExit($"\nВ блоке Armstandarts неверно задан параметр {parametrName} {strdata}. Необходимо указать ПОЛОЖИТЕЛЬНОЕ числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
                     isOK = false;
                     return 0f;
                 }
             }
             else
             {
-                Messages.Message.MessageBoxAndExit($"\nВ блоке Armstandarts неверно задан атрибут  {parametrName} {strdata}.  Необходимо указать числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
+                Messages.Message.MessageBoxNoExit($"\nВ блоке Armstandarts неверно задан параметр {parametrName} {strdata}.  Необходимо указать числовое значение (например {example}). Данный диаметр не буден добавлен в сортамент.", "Атрибуты блока заданы неверно!");
                 isOK = false;
                 return 0f;
             }

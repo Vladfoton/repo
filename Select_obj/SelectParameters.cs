@@ -57,12 +57,15 @@ namespace Select_Parameters
                     }
                 }
 
-                List<string> aaa = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры");
+                AcadDatabase db = new AcadDatabase(acTrans,acDoc,acCurDb,ed); // Словарь вида Dictionary<string, Dictionary<byte, ArmType>>
+                db.PrintData(ed); // Тестовая печать данных базы данных
 
-                if(aaa!=null && aaa.Count > 0 )
-                    ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
-                    ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
-                    ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
+                //List<string> aaa = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры");
+
+                //if(aaa!=null && aaa.Count > 0 )
+                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
+                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
+                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
 
                 acTrans.Commit();
             }

@@ -79,52 +79,42 @@ namespace Functions
         }
 
 
-        public static List<string> SelectDataBlocks(Transaction tx, Document doc, Database db, Editor ed, string blockName)
-        ///
+        #region SelectFunctions
+        public static Dictionary<string, string> SelectDataBlocks(Transaction acTrans, Document doc, Database db, Editor ed, string blockName)
+        /// summary
         /// функция находит в пространстве модели первый попавшийся BlockReference  с именем blockName 
-        ///  и возвращает список атрибутов этого блока.
-        ///  
+        ///  и возвращает словарь имен и значений атрибутов этого блока.
+        ///  summary
         {
+            // Получаем блоки из текущего пространства листа (Model Space)
+            BlockTableRecord ms = (BlockTableRecord)acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
 
+            foreach (ObjectId objId in ms)
 
-                // Получаем блоки из текущего пространства листа (Model Space)
-                // Если нужно искать в другом пространстве, используйте другую переменную (например, PaperSpace)
-                BlockTableRecord ms = (BlockTableRecord)tx.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
-
-                foreach (ObjectId objId in ms)
-
+            {
+                List<string> result = new List<string>();
+                // Открываем объект для чтения
+                using (Entity obj = (Entity)acTrans.GetObject(objId, OpenMode.ForRead))
                 {
-                    List<string> result = new List<string>();
-                    // Открываем объект для чтения
-                    using (Entity obj = (Entity)tx.GetObject(objId, OpenMode.ForRead))
+                    // Проверяем тип объекта
+                    if (IsBlockNameById(objId, blockName, acTrans))
                     {
-                        // Проверяем тип объекта
-                        if (IsBlockNameById(objId, blockName, tx))
+
+                        BlockReference blockRef = acTrans.GetObject(objId, OpenMode.ForRead) as BlockReference;
+                        if (blockRef != null)
                         {
+                            Dictionary<string, string> atrDicts = ReadBlockAtr(acTrans, blockRef);
 
-                            BlockReference blockRef1 = tx.GetObject(objId, OpenMode.ForRead) as BlockReference;
-
-                            foreach (ObjectId attRefId in blockRef1.AttributeCollection)  // Перебор атрибутов блока
+                            if (atrDicts != null)
                             {
-                                AttributeReference attRef = tx.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
-                                if (attRef != null)
-                                {
-                                    result.Add(attRef.TextString);
-
-                                }
+                                return atrDicts;
                             }
-
-                            if (result.Count > 0)
-                            {
-                                return result;
-                            }
-
                         }
                     }
                 }
-                return null;
-
             }
+            return null;
+        }
 
 
         public static List<ObjectId> SelectBySelFrameAndFilter(Transaction acTrans, Document doc, Database db, Editor ed, string typeObjects, string blockName)
@@ -235,6 +225,7 @@ namespace Functions
 
         }
 
+        #endregion SelectFunctions
 
         public static Dictionary<string, string> ReadBlockAtr(Transaction acTrans, BlockReference blockRef)
         /// Функция Считывает атрибуты блоков  и возвращает словарь атрибутов вида Tag:Value
@@ -249,9 +240,9 @@ namespace Functions
                     rezult.Add(attRef.Tag, attRef.TextString);
                 }
             }
-            return rezult;
-
-
+            if (rezult !=null && rezult.Count > 0)
+                return rezult;
+            return null;
         }
 
     }
