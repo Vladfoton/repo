@@ -1,29 +1,51 @@
 ﻿using System;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text.RegularExpressions;
 
 namespace Select_obj
 {
     public class ArmDetal
     {
-        private  const string pattern = @"^[ПГХРXP]";// Шаблон для префиксов гнутых позиций
+        private  const string pattern = @"^[ПГХРXP]";// Шаблон для префиксов гнутых позиций (Марка начинается с символов "ПГХРXP"
         // TODO добавить возможность формирования из базы данных (получение из блока autocad)
 
         private string marka;
-        private ArmType armType;
-        private UInt16 length;
+        //private ArmType armType;
+        private uint length;
         private float massa;
         private bool isVedomostDetaley; // Если позиция в ведомости деталей то true 
+        private static bool isOK; // Служебная переменная контроля распознавания данных
+        //TODO Доделать ArmDetal
+        public static ArmDetal Create(string marka , string length1)
+        {
+            private string marka_ = marka;
+            
+            private byte diametr1 = GetDiametr(marka_);
+            if (diametr1 == 0) 
+            {
+            return null; 
+            }
+            private string sufix = GetSufix(marka1);
+            if(!isOK) 
+            { 
+            return null; 
+            }
 
-        public ArmDetal(string marka, ArmType armType, ushort length)
+            private uint lengthUInt = GetLength(marka1, length1);
+            
+            return ArmDetal(marka1, length1)
+            
+        }
+        public ArmDetal(string marka, string length)
 
         {
             this.Marka = marka;
-            this.ArmType = armType;
-            this.Length = length;
+            //this.ArmType = armType;
+            this.Length = GetLength(marka, length);
             this.massa = this.Length * ArmType.Massa1m; ;
             this.isVedomostDetaley = Regex.IsMatch(this.Marka, pattern);
-
         }
 
         #region Setters and Getters
@@ -40,10 +62,10 @@ namespace Select_obj
             set { this.armType = value; }
         }
 
-        public UInt16 Length
+        public uint Length
         {
             get { return this.length; }
-            set { this.length = value; }
+            private set { this.length = value; }
         }
         public float Massa
         {
@@ -55,5 +77,74 @@ namespace Select_obj
             get { return this.isVedomostDetaley; }
         }
         #endregion Setters and Getters
+
+        private static uint GetLength(string marka, string length)
+        ///
+        /// Функция пытается преобразовать строку в число типа Uint
+        /// в случае ошибки выводит сообщение об ошибке чтения данных
+        /// 
+
+        {
+            isOK = true;
+            if (UInt32.TryParse(length.Trim(), out uint rezult))
+            {
+                return rezult;
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр LENGTH {length}. Необходимо указать положительное целое числовое значение (например 1520). Данная позиция не буден добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+                isOK = false;
+                return 0u;
+            }
+        }
+
+        private static byte GetDiametr(string marka)
+            // Функция выделяет из марки диаметр и возвращает значение
+        {
+            isOK = true;
+            string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-";
+            if (Regex.IsMatch(marka, pattern))
+            {
+                string diametrString = Convert.ToString(Regex.Match(marka, pattern));
+                if (Byte.TryParse(diametrString.Trim("ПГХРXP -".ToCharArray()), out byte rezult))
+                {
+                    return rezult;
+                }
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неопределен диаметр {diametrString.Trim("ПГХРXP -".ToCharArray())}. Необходимо чтобы имя блока сооответствало шаблону имен для ведомостей деталей (например П10-3 или П12г-1). Данная позиция не буден добавлена в перечень деталей.", "Имя блока ведомости деталей задана неверно!");
+                    isOK = false;
+                    return 0;
+                }
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} имя блока не соответствует шаблону. Необходимо чтобы имя блока сооответствало шаблону имен для ведомостей деталей (например П10-3 или П12г-1). Данная позиция не буден добавлена в перечень деталей.", "Имя блока ведомости деталей задана неверно!");
+                isOK = false;
+                return 0;
+            }
+        }
+
+        private static string GetSufix(string marka)
+        {
+            isOK = true;
+            string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-";
+            string pattern1 = "\\d{1,2}[гвВГ]?-";
+            if (Regex.IsMatch(marka, pattern))
+            {
+                string sufixString = Convert.ToString(Regex.Match(marka, pattern1));
+                sufixString = sufixString.Trim("0123456789 -".ToCharArray());
+                return sufixString;
+
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} имя блока не соответствует шаблону. Необходимо чтобы имя блока сооответствало шаблону имен для ведомостей деталей (например П10-3 или П12г-1). Данная позиция не буден добавлена в перечень деталей.", "Имя блока ведомости деталей задана неверно!");
+                isOK = false;
+                return "";
+            }
+
+        }
+
     }
 }
