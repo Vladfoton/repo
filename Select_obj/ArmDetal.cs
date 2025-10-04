@@ -19,6 +19,8 @@ namespace Select_obj
         private float massa;
         private bool isVedomostDetaley; // Если позиция в ведомости деталей то true 
         private static bool isOK; // Служебная переменная контроля распознавания данных
+
+
         public static ArmDetal Create(string marka , string length, AcadDatabase db)
         {
            
