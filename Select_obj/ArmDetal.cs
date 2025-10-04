@@ -21,6 +21,7 @@ namespace Select_obj
         private static bool isOK; // Служебная переменная контроля распознавания данных
 
 
+
         public static ArmDetal Create(string marka , string length, AcadDatabase db)
         {
            
