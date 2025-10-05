@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Functions
@@ -250,10 +251,13 @@ namespace Functions
         }
 
 
-        public static Dictionary<string, string> SelectAllBlocksByPattern(Transaction acTrans, Document doc, Database db, Editor ed, string pattern)
+        public static Dictionary<string, List <string>> SelectAllBlocksByPattern(Transaction acTrans, Document doc, Database db, Editor ed, string pattern)
 
         {
-            Dictionary<string, string> rezult = new Dictionary<string, string>();
+            //
+            // Функция выбирает все блоки с именем соответствующему шаблону и возвращает словарь вида <Имя блока: Атрибут[]>
+            // 
+            Dictionary<string, List<string>> rezult = new Dictionary<string, List<string>>();
 
             BlockTable acBlkTbl = acTrans.GetObject(db.BlockTableId, OpenMode.ForRead) as BlockTable;
 
@@ -274,16 +278,24 @@ namespace Functions
                         // Проверьте, есть ли у блока атрибуты
                         if (blockRef.AttributeCollection != null && blockRef.AttributeCollection.Count > 0)
                         {
-                            System.Windows.Forms.MessageBox.Show($"Атрибуты для блока '{blockRef.Name}' (ID: {blockRef.Id.Handle.ToString()}):");
+                            //System.Windows.Forms.MessageBox.Show($"Атрибуты для блока '{blockRef.Name}' (ID: {blockRef.Id.Handle.ToString()}):");
 
                             // Итерируйте по атрибутам блока
                             foreach (ObjectId attrId in blockRef.AttributeCollection)
                             {
-                                    AttributeReference attribute = acTrans.GetObject(attrId, OpenMode.ForRead) as AttributeReference;
-                                    if (attribute != null)
+                                AttributeReference attribute = acTrans.GetObject(attrId, OpenMode.ForRead) as AttributeReference;
+                                if (attribute != null&& attribute.TextString != null && attribute.TextString!="")
                                 {
-                                    System.Windows.Forms.MessageBox.Show($"  Тег: {attribute.Tag}, Значение: {attribute.TextString}");
-                                        rezult.Add(blockRef.Name, attribute.TextString);
+                                    //System.Windows.Forms.MessageBox.Show($"  Тег: {attribute.Tag}, Значение: {attribute.TextString}");
+                                    if (rezult.ContainsKey(blockRef.Name))
+                                    {
+                                        rezult[blockRef.Name].Add(attribute.TextString);
+                                    }
+                                    else
+                                    {
+                                        rezult[blockRef.Name] = new List<string>() { attribute.TextString };
+                                    }
+
                                 }
                             }
                         }

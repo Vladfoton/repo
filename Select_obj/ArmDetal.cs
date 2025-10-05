@@ -1,5 +1,6 @@
 ﻿using Select_obj.Utils;
 using System;
+using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
@@ -22,7 +23,7 @@ namespace Select_obj
 
 
 
-        public static ArmDetal Create(string marka , string length, AcadDatabase db)
+        public static ArmDetal Create(string marka , string length, Dictionary<string, Dictionary<byte, ArmType>> armsortament)
         {
            
             byte diametr = GetDiametr(marka);
@@ -38,20 +39,20 @@ namespace Select_obj
             uint lengthUInt = GetLength(marka, length);
             if(lengthUInt == 0) { return null; }
 
-            ArmType armType = GetMassa1pm(marka, sufix, diametr, db);
+            ArmType armType = GetMassa1pm(marka, sufix, diametr, armsortament);
             if (armType == null) { return null; }
 
-            return new ArmDetal(marka, diametr, sufix,lengthUInt,armType, db);
+            return new ArmDetal(marka, diametr, sufix,lengthUInt,armType);
             
         }
-        private ArmDetal(string marka, byte diametr, string sufix, uint length, ArmType armType, AcadDatabase db)
+        private ArmDetal(string marka, byte diametr, string sufix, uint length, ArmType armType)
 
         {
 
             this.Marka = marka;
             this.ArmType = armType;
             this.Length = length;
-            this.Massa = this.Length * this.ArmType.Massa1m;
+            this.Massa = this.Length * this.ArmType.Massa1m / 1000;
             this.isVedomostDetaley = Regex.IsMatch(this.Marka, pattern);
         }
 
@@ -114,7 +115,7 @@ namespace Select_obj
             if (Regex.IsMatch(marka, pattern))
             {
                 string diametrString = Convert.ToString(Regex.Match(marka, pattern));
-                if (Byte.TryParse(diametrString.Trim("ПГХРXP -".ToCharArray()), out byte rezult))
+                if (Byte.TryParse(diametrString.Trim("ПГХРXPгвВГ -".ToCharArray()), out byte rezult))
                 {
                     return rezult;
                 }
@@ -142,6 +143,7 @@ namespace Select_obj
             {
                 string sufixString = Convert.ToString(Regex.Match(marka, pattern1));
                 sufixString = sufixString.Trim("0123456789 -".ToCharArray());
+                if (sufixString == "") sufixString = "_";
                 return sufixString;
 
             }
@@ -154,14 +156,14 @@ namespace Select_obj
 
         }
 
-        private static ArmType GetMassa1pm(string marka, string sufix, byte diametr, AcadDatabase db)
+        private static ArmType GetMassa1pm(string marka, string sufix, byte diametr, Dictionary<string, Dictionary<byte, ArmType>> armSort)
         {
             isOK = true;
-            if (db.armSortaments.ContainsKey(sufix))
+            if (armSort.ContainsKey(sufix))
             {
-                if (db.armSortaments[sufix].ContainsKey(diametr))
+                if (armSort[sufix].ContainsKey(diametr))
                 {
-                    return db.armSortaments[sufix][diametr];
+                    return armSort[sufix][diametr];
 
                 }
                 else

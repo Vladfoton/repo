@@ -35,7 +35,7 @@ namespace Select_Parameters
 
             using (Transaction acTrans = acCurDb.TransactionManager.StartTransaction())
             {
-                
+                AcadDatabase db = new AcadDatabase(acTrans, acDoc, acCurDb, ed); // База данных
 
                 List<ObjectId> objectIdList = Functions.Functions.SelectBySelFrameAndFilter(acTrans, acDoc, acCurDb, ed, "INSERT", "parameters");//выбор объектов блок с именем "parameters"
                 foreach (ObjectId acSSObjId in objectIdList)
@@ -58,40 +58,13 @@ namespace Select_Parameters
                     }
                 }
 
-                AcadDatabase db = new AcadDatabase(acTrans,acDoc,acCurDb,ed); // Словарь вида Dictionary<string, Dictionary<byte, ArmType>>
+
                 db.PrintData(ed); // Тестовая печать данных базы данных
-
-                //List<string> aaa = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры");
-
-                //if(aaa!=null && aaa.Count > 0 )
-                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
-                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
-                //    ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
 
                 acTrans.Commit();
             }
 
-            //DatabaseProject database = new DatabaseProject();
-            //foreach( KeyValuePair<string, Dictionary < byte, ArmType >> pair in database.armSortament)
-            //{
-            //    string sufix = pair.Key;
-            //    Dictionary<byte, ArmType> arm = pair.Value;
-            //    foreach(KeyValuePair<byte, ArmType> pair1 in arm)
-            //    {
-            //        byte diametr = pair1.Key;
-            //        string klass = pair1.Value.Klass;
-            //        string standart = pair1.Value.Standart;
-            //        byte diametr1 = pair1.Value.Diametr;
-            //        float massa = pair1.Value.Massa1m;
-            //        ed.WriteMessage($"\nSufix: {sufix}  Диаметр {diametr1}  Класс {klass}  Стандарт {standart} масса 1п.м. {massa}");
 
-            //    }
-            //}
-
-            //List<string> aaa = Functions.Functions.SelectDataBlocks(acDoc, acCurDb, ed, "Параметры_арматуры");
-            //ed.WriteMessage($"\nLen {aaa.Count}   Block[0]  {aaa[0]}");
-            //ed.WriteMessage($"\nLen {aaa.Count}   Block[1]  {aaa[1]}");
-            //ed.WriteMessage($"\nLen {aaa.Count}   Block[2]  {aaa[2]}");
 
 
 

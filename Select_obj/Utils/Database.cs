@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Policy;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
+using static Select_obj.ArmDetal;
 
 namespace Select_obj.Utils
 {
@@ -14,14 +15,30 @@ namespace Select_obj.Utils
     {
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
-        public Dictionary<string,string> vedDetaley = new Dictionary<string, string>();  //Ведомость деталей
+        public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
 
+        // Сортамент
         public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)
         {
+            // Сортамент
             Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
             this.armSortaments = CreateArmSortament(armStandartDict);
-            vedDetaley = Functions.Functions.SelectAllBlocksByPattern(acTrans, acDoc, acCurDb, ed, "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*"); //Ведомость деталей
-            // TODO доделать
+            // end Сортамент
+
+            // Ведомость деталей
+            Dictionary<string, List<string>> vedDetaleyString = Functions.Functions.SelectAllBlocksByPattern(acTrans, acDoc, acCurDb, ed, "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*"); //Ведомость деталей (Строки)
+            foreach(KeyValuePair<string, List<string>> vd in vedDetaleyString)
+            {
+                ArmDetal armdet = ArmDetal.Create(vd.Key, vd.Value[0], this.armSortaments);
+                if (armdet != null)
+                {
+                    if (!vedDetaley.ContainsKey(vd.Key))
+                    {
+                        vedDetaley.Add(vd.Key, armdet);
+                    }
+                }
+            }
+            // end Ведомость деталей
         }
 
 
@@ -47,7 +64,7 @@ namespace Select_obj.Utils
                     string standart = armDiametrsList[2]; // Стандарт
                     if (klass == "")
                     {
-                        
+
                         Messages.Message.MessageBoxNoExit($"В строке {armData} не задан параметр Klass.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например A500С). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_арматуры\" заданы неверно!");
                         continue; //Если класс или стандарт незаполнены то этот вид арматуры не добавляется
                     }
@@ -87,7 +104,7 @@ namespace Select_obj.Utils
                         else
                         {
                             Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{armData} \n\n Ошибка произошла  на следующих распознаных исходных данных: \n суфикс {sufix}, Класс {klass}, Стандарт {standart}, группа (диаметр, масса): {armDiametr} \n\n Данный диаметр арматуры не распознан и не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
-                            continue ;
+                            continue;
                         }
                     }
 
@@ -116,7 +133,7 @@ namespace Select_obj.Utils
 
 
         }
-    
+
 
 
         public void PrintData(Editor ed)
@@ -132,9 +149,9 @@ namespace Select_obj.Utils
                 }
             }
             ed.WriteMessage($"\n\nВедомость деталей :");
-            foreach (KeyValuePair<string, string> detal in this.vedDetaley)
+            foreach (KeyValuePair<string, ArmDetal> detal in this.vedDetaley)
             {
-                ed.WriteMessage($"\nМарка: {detal.Key}, Длинна: {detal.Value}");
+                    ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
             }
 
 
