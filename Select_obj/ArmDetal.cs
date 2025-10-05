@@ -10,6 +10,8 @@ using System.Text.RegularExpressions;
 namespace Select_obj
 {
     public class ArmDetal
+
+        // Класс гнутой или штучной арматурной позиции
     {
         private  const string pattern = @"^[ПГХРXP]";// Шаблон для префиксов гнутых позиций (Марка начинается с символов "ПГХРXP"
         // TODO добавить возможность формирования из базы данных (получение из блока autocad)
