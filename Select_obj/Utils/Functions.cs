@@ -286,14 +286,14 @@ namespace Functions
                                 AttributeReference attribute = acTrans.GetObject(attrId, OpenMode.ForRead) as AttributeReference;
                                 if (attribute != null&& attribute.TextString != null && attribute.TextString!="")
                                 {
-                                    //System.Windows.Forms.MessageBox.Show($"  Тег: {attribute.Tag}, Значение: {attribute.TextString}");
-                                    if (rezult.ContainsKey(blockRef.Name))
+
+                                    if (rezult.ContainsKey(blockRef.Name.Replace("-0","-")))// Преобразование  марки  из П10-01 в П10-1
                                     {
-                                        rezult[blockRef.Name].Add(attribute.TextString);
+                                        rezult[blockRef.Name.Replace("-0", "-")].Add(attribute.TextString);
                                     }
                                     else
                                     {
-                                        rezult[blockRef.Name] = new List<string>() { attribute.TextString };
+                                        rezult[blockRef.Name.Replace("-0", "-")] = new List<string>() { attribute.TextString };
                                     }
 
                                 }
