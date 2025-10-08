@@ -5,6 +5,9 @@ using Autodesk.AutoCAD.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
 namespace Functions
@@ -49,7 +52,7 @@ namespace Functions
 
         public static bool IsBlockNameById(ObjectId objId, string blockName, Transaction acTrans)
         ///
-        /// функция проверяет имя блока выбранного объекта acSSObj и возвращает true если объект является блоком и его имя 
+        /// функция проверяет имя блока выбранного объекта gj ID и возвращает true если объект является блоком и его имя 
         /// совпадает с blockName
         /// 
         {
@@ -160,19 +163,18 @@ namespace Functions
             return objectIdList;
         }
 
-        public static List<ObjectId> SelectByCoordAndFilter(Transaction acTrans, Document doc, Database db, BlockReference blockRef, string typeObjects, string blockName)
+        public static List<string> SelectByCoordAndFilter(Transaction acTrans, Document doc, Database db, BlockReference blockRef, string typeObjects, string blockName)
         /// 
         /// Функция выбора пользователем объектов рамкой выбора по координатам блока "property" с фильтрацией если typeObjects= "INSERT,MULTILEADER" - блоки+ выноски
         /// typeObjects="INSERT" -  только блоки при этом для блоков происходит дополнительная фильтрация по имени блока blockName
-        /// возвращает список Id выбраных и отфильтрованных объектов
+        /// возвращает список список текста в атрибутах и в выносках выбраных и отфильтрованных объектов
         /// 
         {
-
+            List<string> pozitions = new List<string>();
             SelectionFilter filter = new SelectionFilter(new TypedValue[] { new TypedValue(0, typeObjects) });
             PromptSelectionResult psr = doc.Editor.SelectCrossingWindow(blockRef.Bounds.Value.MinPoint, blockRef.Bounds.Value.MaxPoint, filter); // null - означает без фильтрации
             // Создаем новый набор выделенных объектов
-
-            List<ObjectId> objectIdList = new List<ObjectId>();
+       
             if (psr.Status == PromptStatus.OK)
             {
                 SelectionSet ss1 = psr.Value; // Получаем набор выбранных объектов
@@ -180,19 +182,47 @@ namespace Functions
                 {
                     if (acSSObj != null) // если в выборке что то есть
                     {
+                        string strAtribut = ""; // Строка атрибута в блоке
                         if (Functions.IsBlockName(acSSObj, blockName, acTrans)) // Если это блок и имя блока blockName
                         {
-                            objectIdList.Add(acSSObj.ObjectId);
+                            BlockReference blockLeader = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as BlockReference;
+
+                            foreach (ObjectId attRefId in blockLeader.AttributeCollection)
+                            {
+                                AttributeReference attRef = acTrans.GetObject(attRefId, OpenMode.ForRead) as AttributeReference;
+                                if (attRef != null)
+                                {
+                                    if (attRef.TextString != "")
+                                    {
+                                        if (strAtribut == "")
+                                            strAtribut = attRef.TextString;
+                                        else
+                                            strAtribut += $"\\P{attRef.TextString}";
+                                    }
+
+                                }
+                            }
+
                         }
                         else if (typeObjects == "INSERT,MULTILEADER" && acSSObj.ObjectId.ObjectClass.Name == "AcDbMLeader") // Если требуется выбрать выноски и объект является выноской
                         {
-                            objectIdList.Add(acSSObj.ObjectId);
+                            MLeader ml = acTrans.GetObject(acSSObj.ObjectId, OpenMode.ForRead) as MLeader;
+                            if (ml != null)
+                            {
+                                strAtribut = ml.MText.Text.Replace("\r\n", "\\P");
+
+                            }
+                        }
+
+                        if (strAtribut != "")
+                        {
+                            pozitions.Add(strAtribut.Trim());
                         }
                     }
                 }
             }
 
-            return objectIdList;
+            return pozitions;
         }
 
         public static List<BlockReference> SelectAllBlocks(Document doc, Database db, Editor ed)

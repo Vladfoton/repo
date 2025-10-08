@@ -40,21 +40,24 @@ namespace Select_Parameters
                 List<ObjectId> objectIdList = Functions.Functions.SelectBySelFrameAndFilter(acTrans, acDoc, acCurDb, ed, "INSERT", "parameters");//выбор объектов блок с именем "parameters"
                 foreach (ObjectId acSSObjId in objectIdList)
                 {
-                    if (acSSObjId == null) continue;
+                    if (acSSObjId == null)
+                    {
+                        continue;
+                    }
+                    else
                     {
                         BlockReference blockRef = acTrans.GetObject(acSSObjId, OpenMode.ForRead) as BlockReference;
-
                         propertyList.Add(new Property(blockRef, acTrans, acDoc, acCurDb));
-
                     }
+
                 }
                 foreach (Property obj in propertyList)
                 {
                     ed.WriteMessage($"\n\nObject: {obj.ConstrName}");
 
-                    foreach (ObjectId objId in obj.listOfLeadersAndBlocks)
+                    foreach (string strData in obj.listOfLeadersAndBlocks)
                     {
-                        ed.WriteMessage($"\nObjectClass.Name: {objId.ObjectClass.Name}");
+                        ed.WriteMessage($"\nObjectData: {strData}");
                     }
                 }
 

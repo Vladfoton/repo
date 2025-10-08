@@ -11,6 +11,7 @@ namespace Select_obj
 {
     public class ArmType
     {
+        
         private byte diametr;
         private string sufix;
         private string klass;

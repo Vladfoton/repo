@@ -12,6 +12,8 @@ namespace Select_obj
     /// </summary>
     public class Property
     {
+        private string armPattern = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВ]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
+
         private string level; // Отметка или позиция для групповой спецификации
         private bool specificationHead; // Шапка одиночной спецификации true - с шапкой, false - без шапки
         private bool vrsType; //тип врс true - групповая, false - одиночная
@@ -22,8 +24,7 @@ namespace Select_obj
         private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
-
-        public List<ObjectId> listOfLeadersAndBlocks;
+        public List<string> listOfLeadersAndBlocks;
 
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database db)
@@ -85,6 +86,7 @@ namespace Select_obj
                     }
                 }
             }
+
 
         }
 
