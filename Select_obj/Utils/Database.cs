@@ -16,6 +16,8 @@ namespace Select_obj.Utils
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
         public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
+        public string patternArmPoz = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВ]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
+        public short minLenArmPoz = 40;  //Минимальная длина арматурной позиции (Меньше этой длинны будет считаться подмаркой.
 
         // Сортамент
         public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)

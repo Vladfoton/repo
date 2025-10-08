@@ -12,7 +12,6 @@ namespace Select_obj
     /// </summary>
     public class Property
     {
-        private string armPattern = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВ]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
 
         private string level; // Отметка или позиция для групповой спецификации
         private bool specificationHead; // Шапка одиночной спецификации true - с шапкой, false - без шапки
@@ -27,9 +26,9 @@ namespace Select_obj
         public List<string> listOfLeadersAndBlocks;
 
 
-        public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database db)
+        public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb)
         {
-            this.listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, db, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+            this.listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
 
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
