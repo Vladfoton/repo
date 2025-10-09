@@ -3,6 +3,7 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Geometry;
 using System;
 using System.Collections.Generic;
+using Select_obj.Utils;
 
 
 namespace Select_obj
@@ -23,12 +24,21 @@ namespace Select_obj
         private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
-        public List<string> listOfLeadersAndBlocks;
+        //public List<string> listOfLeadersAndBlocks;
+        private List<Armatura> armPozitionsList= new List<Armatura>(); // Список арматурных позиций
 
 
-        public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb)
+        public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
         {
-            this.listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+            List<string> listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+            foreach (string stringData in listOfLeadersAndBlocks)
+            {
+                Armatura arm = Armatura.Create(stringData, db);
+                if (arm != null)
+                {
+                    armPozitionsList.Add(arm);
+                }
+            }
 
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
@@ -141,6 +151,12 @@ namespace Select_obj
         {
             get { return this.multipleData; }
             set { this.multipleData = value; }
+        }
+
+        public List<Armatura> ArmPozitionsList
+        {
+            get { return this.armPozitionsList; }
+            set { this.armPozitionsList = value; }
         }
 
         #endregion setters and getters

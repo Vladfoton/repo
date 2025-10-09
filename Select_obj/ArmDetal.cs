@@ -41,7 +41,7 @@ namespace Select_obj
             uint lengthUInt = GetLength(marka, length);
             if(lengthUInt == 0) { return null; }
 
-            ArmType armType = GetMassa1pm(marka, sufix, diametr, armsortament);
+            ArmType armType = GetArmType(marka, sufix, diametr, armsortament);
             if (armType == null) { return null; }
 
             return new ArmDetal(marka, diametr, sufix,lengthUInt,armType);
@@ -158,7 +158,7 @@ namespace Select_obj
 
         }
 
-        private static ArmType GetMassa1pm(string marka, string sufix, byte diametr, Dictionary<string, Dictionary<byte, ArmType>> armSort)
+        private static ArmType GetArmType(string marka, string sufix, byte diametr, Dictionary<string, Dictionary<byte, ArmType>> armSort)
         {
             isOK = true;
             if (armSort.ContainsKey(sufix))

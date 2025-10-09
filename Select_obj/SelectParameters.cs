@@ -47,7 +47,7 @@ namespace Select_Parameters
                     else
                     {
                         BlockReference blockRef = acTrans.GetObject(acSSObjId, OpenMode.ForRead) as BlockReference;
-                        propertyList.Add(new Property(blockRef, acTrans, acDoc, acCurDb));
+                        propertyList.Add(new Property(blockRef, acTrans, acDoc, acCurDb, db));
                     }
 
                 }
@@ -55,9 +55,9 @@ namespace Select_Parameters
                 {
                     ed.WriteMessage($"\n\nObject: {obj.ConstrName}");
 
-                    foreach (string strData in obj.listOfLeadersAndBlocks)
+                    foreach (Armatura armData in obj.ArmPozitionsList)
                     {
-                        ed.WriteMessage($"\nObjectData: {strData}");
+                        armData.PrintData(ed);
                     }
                 }
 

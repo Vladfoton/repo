@@ -216,7 +216,7 @@ namespace Functions
 
                         if (strAtribut != "")
                         {
-                            pozitions.Add(strAtribut.Trim());
+                            pozitions.Add(strAtribut.Trim().Replace(" ", ""));
                         }
                     }
                 }
