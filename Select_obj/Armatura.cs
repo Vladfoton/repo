@@ -21,18 +21,19 @@ namespace Select_obj
         private float massa;
         private bool isVedomostDetaley; // Если позиция в ведомости деталей то true 
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
+        private bool isMultiple; // если true то количество умножается на коэффициет для нескольких слоев арматуры (например гнутые позиции не умножаются)
         private uint count; // Количество  Если поз в пог метрах то count =1
 
         private static bool isOK; // Служебная переменная контроля распознавания данных
 
 
-        public static Armatura Create(string stringData, AcadDatabase db)
+        public static Armatura Create(string stringData, AcadDatabase db, byte armMultiple)
         {
             isOK = true;
             string str1 = Convert.ToString(Regex.Match(stringData, db.patternArmPoz));
 
             string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВ]?[( -]"));
-            uint count = ParseCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2х10-2000, шаг 200, шт.10" количество будет 20
+            uint count = RecognizeFunctions.GetCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2х10-2000, шаг 200, шт.10" количество будет 20
             if (count == 0)
 
             {
@@ -50,10 +51,12 @@ namespace Select_obj
 
             if (db.vedDetaley.ContainsKey(marka + "-" + len)) // Проверка есть ли позиция в списке ведомостей деталей
             {
+                if(db.vedDetaley[marka + "-" + len].IsMultiple) count *= armMultiple;
                 return new Armatura(db.vedDetaley[marka + "-" + len], count); // Создание арматурной позиции на основе данных в ведомости деталей
             }
             else
             {
+                //TODO Заменить на функции Recognize
                 if (UInt32.TryParse(len, out len_num))
                 {
                     if (len_num < db.minLenArmPoz)
@@ -62,23 +65,25 @@ namespace Select_obj
                         return null; // Если длинна меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается
                     }
 
-                    string diametrstr = Convert.ToString(Regex.Match(marka, "^\\d{1,2}")).Trim("-= ".ToCharArray()); // обрезка - или =
-                    if (Byte.TryParse(diametrstr, out diametr_num))
+                    diametr_num = RecognizeFunctions.GetDiametr(marka);
+                    if (diametr_num!=0)
                     {
-                        string sufix = Convert.ToString(Regex.Match(marka, "[вгВГ]?-")).Trim("-= ".ToCharArray());
-                        if (sufix == "") sufix = "_";
+                        string sufix = RecognizeFunctions.GetSufix(marka); 
+                        if (sufix == "")
+                        {
+                            return null;
+                        }
 
-                        ArmType armType = GetArmType(stringData, sufix, diametr_num, db);
+                        ArmType armType = RecognizeFunctions.GetArmType(stringData, sufix, diametr_num, db.armSortaments);
                         if (armType == null)
                         {
                             return null; 
                         }
-                        return new Armatura(marka, armType, len_num, false, true, count);
+                        return new Armatura(marka, armType, len_num, false, true, count*armMultiple);
 
                     }
                     else
                     {
-                        Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознан диаметр. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
                         return null; // Без диаметра невозможно создать позицию
                     }
 
@@ -103,7 +108,7 @@ namespace Select_obj
             this.IsVedomostDetaley = isVedomostDetaley;
             if (this.IsMetrPogony)  // Если позиция в погонных метрах то общая длина = длина * количество, а количество =1
             {
-                this.Length = length * this.Count;
+                this.Length = length * count;
                 this.Count = 1;
             }
             else// Если позиция штучная то длина = длина, а количество =1
@@ -132,7 +137,6 @@ namespace Select_obj
             this.IsVedomostDetaley = armDetal.IsVedomostDetaley;
             this.Count = count;
             this.Massa = armDetal.Massa;
-
         }
 
 
@@ -159,62 +163,32 @@ namespace Select_obj
 
 
 
-        private static uint ParseCount(string stringData)
-        {
-            ushort multiple_num = 1;
-            ushort count_num = 1;
-            string multiple = Convert.ToString(Regex.Match(stringData, @"^\d[xх]")).Trim();
-            string count = Convert.ToString(Regex.Match(stringData, @"шт\.\d*")).Trim();
-            if (multiple != null && multiple != "")
-            {
-                multiple = multiple.Remove(multiple.Length - 1, 1); // Удаление х
-                if (!UInt16.TryParse(multiple, out multiple_num))
-                {
-                    multiple_num = 1;
-                    isOK = false;
-                }
-            }
-            if (count != null && count != "")
-            {
-                count = count.Substring(3); // Удаление шт.
-                if (!UInt16.TryParse(count, out count_num))
-                {
-                    count_num = 1;
-                    isOK = false;
-                }
-            }
 
-            count_num *= multiple_num;
+        //private static ArmType GetArmType(string stringData, string sufix, byte diametr, AcadDatabase db)
+        //{
+        //    isOK = true;
+        //    if (db.armSortaments.ContainsKey(sufix))
+        //    {
+        //        if (db.armSortaments[sufix].ContainsKey(diametr))
+        //        {
+        //            return db.armSortaments[sufix][diametr];
 
-            return count_num;
+        //        }
+        //        else
+        //        {
+        //            Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+        //            isOK = false;
+        //            return null;
+        //        }
+        //    }
+        //    else
+        //    {
+        //        Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+        //        isOK = false;
+        //        return null;
 
-        }
-
-        private static ArmType GetArmType(string stringData, string sufix, byte diametr, AcadDatabase db)
-        {
-            isOK = true;
-            if (db.armSortaments.ContainsKey(sufix))
-            {
-                if (db.armSortaments[sufix].ContainsKey(diametr))
-                {
-                    return db.armSortaments[sufix][diametr];
-
-                }
-                else
-                {
-                    Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-                    isOK = false;
-                    return null;
-                }
-            }
-            else
-            {
-                Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-                isOK = false;
-                return null;
-
-            }
-        }
+        //    }
+        //}
 
 
         public void PrintData(Editor ed)

@@ -30,15 +30,7 @@ namespace Select_obj
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
         {
-            List<string> listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
-            foreach (string stringData in listOfLeadersAndBlocks)
-            {
-                Armatura arm = Armatura.Create(stringData, db);
-                if (arm != null)
-                {
-                    armPozitionsList.Add(arm);
-                }
-            }
+
 
             foreach (ObjectId attRefId in blockRef.AttributeCollection)  // Перебор атрибутов блока
             {
@@ -93,6 +85,15 @@ namespace Select_obj
                             }
 
                     }
+                }
+            }
+            List<string> listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
+            foreach (string stringData in listOfLeadersAndBlocks)
+            {
+                Armatura arm = Armatura.Create(stringData, db, this.multipleData);
+                if (arm != null)
+                {
+                    armPozitionsList.Add(arm);
                 }
             }
 
