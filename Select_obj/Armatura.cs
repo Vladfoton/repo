@@ -99,11 +99,25 @@ namespace Select_obj
         {
             this.Marka = marka;
             this.ArmType = armType;
-            this.Length = length;
             this.IsMetrPogony = isMetrPogony;
             this.IsVedomostDetaley = isVedomostDetaley;
-            this.Count = count;
-            this.Massa = armType.Massa1m;
+            if (this.IsMetrPogony)  // Если позиция в погонных метрах то общая длина = длина * количество, а количество =1
+            {
+                this.Length = length * this.Count;
+                this.Count = 1;
+            }
+            else// Если позиция штучная то длина = длина, а количество =1
+            {
+                this.Length = length;
+                this.Count = count;
+
+            }
+            if (this.IsMetrPogony)
+                this.Massa = armType.Massa1m; // Если позиция в погонных метрах то масса равна массе 1 пог метра
+            else
+            {
+                this.Massa = armType.Massa1m * this.Length; // Если позиция штучная то масса равна массе 1 пог метра * длинну позиции
+            }
 
         }
 
