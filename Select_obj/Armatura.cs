@@ -117,6 +117,7 @@ namespace Select_obj
             this.ArmType = armType;
             this.IsMetrPogony = isMetrPogony;
             this.IsVedomostDetaley = isVedomostDetaley;
+            this.IsMultiple = true;
             if (this.IsMetrPogony)  // Если позиция в погонных метрах то общая длина = длина * количество, а количество =1
             {
                 this.Length = length * count;
@@ -145,6 +146,7 @@ namespace Select_obj
             this.ArmType = armDetal.ArmType;
             this.Length = armDetal.Length;
             this.IsMetrPogony = false;
+            this.IsMultiple= armDetal.IsMultiple;
             this.IsVedomostDetaley = armDetal.IsVedomostDetaley;
             this.Count = count;
             this.Massa = armDetal.Massa;
@@ -168,6 +170,7 @@ namespace Select_obj
         }
         public bool IsVedomostDetaley { get { return this.isVedomostDetaley; } set { this.isVedomostDetaley = value; } }
         public bool IsMetrPogony { get { return this.isMetrPogon; } set { this.isMetrPogon = value; } }
+        public bool IsMultiple { get { return this.isMultiple; } set { this.isMultiple = value; } }
         public uint Count { get { return this.count; } set { this.count = value; } }
 
         #endregion Setters and Getters
