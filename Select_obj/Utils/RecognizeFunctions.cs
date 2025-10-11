@@ -10,8 +10,9 @@ namespace Select_obj.Utils
 {
     public class RecognizeFunctions
     {
-        public static string GetSufix(string marka)
-        {
+        #region Recognize vedomost detaley
+        public static string VdGetSufix(string marka)
+        {   // Распознавание суфикса имени блока ведомости деталей
 
             string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-";
             string pattern1 = "\\d{1,2}[гвВГ]?-";
@@ -25,37 +26,15 @@ namespace Select_obj.Utils
             }
             else
             {
-                Messages.Message.MessageBoxNoExit($"\nСтрока  {marka} не соответствует шаблону. Необходимо чтобы имя блока сооответствало шаблону имен для ведомостей деталей (например П10-3 или П12г-1). Данная позиция не буден добавлена в перечень деталей.", "Имя блока ведомости деталей задана неверно!");
+                Messages.Message.MessageBoxNoExit($"\nИмя блока ведомости деталей {marka} не соответствует шаблону. Необходимо чтобы имя блока сооответствало шаблону имен для ведомостей деталей (например П10-3 или П12г-1). Данная позиция не буден добавлена в перечень деталей.", "Имя блока ведомости деталей задана неверно!");
                 return "";
             }
 
+
         }
 
-        public static ArmType GetArmType(string marka, string sufix, byte diametr, Dictionary<string, Dictionary<byte, ArmType>> armSort)
-        {
-            if (armSort.ContainsKey(sufix))
-            {
-                if (armSort[sufix].ContainsKey(diametr))
-                {
-                    return armSort[sufix][diametr];
-
-                }
-                else
-                {
-                    Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-                    return null;
-                }
-            }
-            else
-            {
-                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-                return null;
-
-            }
-        }
-
-        public static byte GetDiametr(string marka)
-        // Функция выделяет из марки диаметр и возвращает значение
+        public static byte VdGetDiametr(string marka)
+        // Функция выделяет из имени блока ведомости деталей диаметр и возвращает значение
         {
             string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-";
             if (Regex.IsMatch(marka, pattern))
@@ -78,8 +57,9 @@ namespace Select_obj.Utils
             }
         }
 
-        public static uint GetLength(string marka, string length)
+        public static uint VdGetLength(string marka, string length)
         {
+            // Функция выделяет из имени блока ведомости деталей длину и возвращает значение
             if (UInt32.TryParse(length.Trim(), out uint rezult))
             {
                 return rezult;
@@ -91,19 +71,70 @@ namespace Select_obj.Utils
             }
         }
 
+        #endregion Recognize vedomost detaley
+
+
+        #region Recognize arm pozition
+
+        public static byte ArmPozGetDiametr(string marka)
+        // Функция выделяет из имени блока ведомости деталей диаметр и возвращает значение
+        {
+            string pattern = @"^\d{1,2}[^xх][вгГВ]?";
+            if (Regex.IsMatch(marka, pattern))
+            {
+                string diametrString = Convert.ToString(Regex.Match(marka, pattern));
+                if (Byte.TryParse(diametrString.Trim("ПГХРXPгвВГ -".ToCharArray()), out byte rezult))
+                {
+                    return rezult;
+                }
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"\nВ строке {marka} неопределен диаметр {diametrString.Trim("ПГХРXP -".ToCharArray())}. Необходимо чтобы строка сооответствала шаблону имен (например 10-3000 или 12г-1000). Данная позиция не буден добавлена в перечень деталей.", "Cтрока выноски задана неверно!");
+                    return 0;
+                }
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nСтрока {marka} не соответствует шаблону. Необходимо чтобы строка сооответствала шаблону имен (например 10-2500 или 12г-500). Данная позиция не буден добавлена в перечень деталей.", "Cтрока выноски задана неверно!");
+                return 0;
+            }
+        }
+
+        public static string ArmPozGetSufix(string marka)
+        // Функция выделяет из имени блока ведомости деталей диаметр и возвращает значение
+        {
+            string pattern = @"^\d{1,2}[^xх][вгГВ]?";
+            if (Regex.IsMatch(marka, pattern))
+            {
+                string sufix = Convert.ToString(Regex.Match(marka, pattern)).Trim("ПГХРXP0123456789 -".ToCharArray());
+                if (sufix == "") 
+                {
+                    sufix = "_";
+                }
+
+                return sufix;
+
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nСтрока {marka} не соответствует шаблону. Необходимо чтобы строка сооответствала шаблону имен (например 10-2000 или 12г-600). Данная позиция не буден добавлена в перечень деталей.", "Cтрока выноски задана неверно!");
+                return null;
+            }
+        }
+
 
         public static uint GetCount(string stringData)
         {
             ushort multiple_num = 1;
             ushort count_num = 1;
-            string multiple = Convert.ToString(Regex.Match(stringData, @"^\d[xх]")).Trim();
-            string count = Convert.ToString(Regex.Match(stringData, @"шт\.\d*")).Trim();
+            string multiple = Convert.ToString(Regex.Match(stringData, @"^\d[xх]")).Trim();  // Выделение Множителя вида 2х10-2000
+            string count = Convert.ToString(Regex.Match(stringData, @"шт\.\d*")).Trim();// Выделение количества вида шт.10
             if (multiple != null && multiple != "")
             {
                 multiple = multiple.Remove(multiple.Length - 1, 1); // Удаление х
                 if (!UInt16.TryParse(multiple, out multiple_num))
                 {
-                    multiple_num = 1;
+                    multiple_num = 0;
                 }
             }
             if (count != null && count != "")
@@ -111,7 +142,7 @@ namespace Select_obj.Utils
                 count = count.Substring(3); // Удаление шт.
                 if (!UInt16.TryParse(count, out count_num))
                 {
-                    count_num = 1;
+                    count_num = 0;
                 }
             }
 
@@ -120,6 +151,37 @@ namespace Select_obj.Utils
             return count_num;
 
         }
+
+
+        #endregion Recognize arm pozition
+
+        #region Recognize overall
+
+        public static ArmType GetArmType(string marka, string sufix, byte diametr, Dictionary<string, Dictionary<byte, ArmType>> armSort)
+        {   // Из сортамента по суфиксу и диаметру возвращает данные арматуры
+
+            if (armSort.ContainsKey(sufix))
+            {
+                if (armSort[sufix].ContainsKey(diametr))
+                {
+                    return armSort[sufix][diametr];
+
+                }
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+                    return null;
+                }
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"\nВ блоке {marka} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
+                return null;
+
+            }
+        }
+
+        #endregion Recognize overall
 
     }
 }

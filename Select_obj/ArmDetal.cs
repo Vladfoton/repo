@@ -29,17 +29,17 @@ namespace Select_obj
         public static ArmDetal Create(string marka , string length, Dictionary<string, Dictionary<byte, ArmType>> armsortament)
         {
            
-            byte diametr = RecognizeFunctions.GetDiametr(marka);
+            byte diametr = RecognizeFunctions.VdGetDiametr(marka);
             if (diametr == 0) 
             {
             return null; 
             }
-            string sufix = RecognizeFunctions.GetSufix(marka);
+            string sufix = RecognizeFunctions.VdGetSufix(marka);
             if(sufix =="")
             { 
             return null; 
             }
-            uint lengthUInt =  RecognizeFunctions.GetLength(marka, length);
+            uint lengthUInt =  RecognizeFunctions.VdGetLength(marka, length);
             if(lengthUInt == 0) { return null; }
 
             ArmType armType = RecognizeFunctions.GetArmType(marka, sufix, diametr, armsortament);

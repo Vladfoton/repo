@@ -32,7 +32,7 @@ namespace Select_obj
             isOK = true;
             string str1 = Convert.ToString(Regex.Match(stringData, db.patternArmPoz));
 
-            string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВ]?[( -]"));
+            string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
             uint count = RecognizeFunctions.GetCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2х10-2000, шаг 200, шт.10" количество будет 20
             if (count == 0)
 
@@ -65,11 +65,11 @@ namespace Select_obj
                         return null; // Если длинна меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается
                     }
 
-                    diametr_num = RecognizeFunctions.GetDiametr(marka);
+                    diametr_num = RecognizeFunctions.ArmPozGetDiametr(marka);
                     if (diametr_num!=0)
                     {
-                        string sufix = RecognizeFunctions.GetSufix(marka); 
-                        if (sufix == "")
+                        string sufix = RecognizeFunctions.ArmPozGetSufix(marka); 
+                        if (sufix == null)
                         {
                             return null;
                         }
@@ -79,6 +79,8 @@ namespace Select_obj
                         {
                             return null; 
                         }
+
+
                         return new Armatura(marka, armType, len_num, false, true, count*armMultiple);
 
                     }
