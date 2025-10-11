@@ -25,7 +25,7 @@ namespace Select_obj
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
-        private List<Armatura> armPozitionsList= new List<Armatura>(); // Список арматурных позиций
+        private Dictionary<string, Armatura> armPozitionsList= new Dictionary<string, Armatura>(); // Список арматурных позиций
 
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
@@ -92,8 +92,14 @@ namespace Select_obj
             {
                 Armatura arm = Armatura.Create(stringData, db, this.multipleData);
                 if (arm != null)
-                {
-                    armPozitionsList.Add(arm);
+                {   if (this.armPozitionsList.ContainsKey(arm.Marka))
+                        {
+                        this.armPozitionsList[arm.Marka] = this.armPozitionsList[arm.Marka] + arm;
+                    }
+                    else
+                    {
+                        this.armPozitionsList.Add(arm.Marka, arm);
+                    }
                 }
             }
 
@@ -154,7 +160,7 @@ namespace Select_obj
             set { this.multipleData = value; }
         }
 
-        public List<Armatura> ArmPozitionsList
+        public Dictionary<string, Armatura> ArmPozitionsList
         {
             get { return this.armPozitionsList; }
             set { this.armPozitionsList = value; }

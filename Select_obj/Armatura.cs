@@ -1,9 +1,14 @@
-﻿using Autodesk.AutoCAD.EditorInput;
+﻿using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Runtime;
 using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
 using System.Data.SqlTypes;
+using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
 
 namespace Select_obj
 {
@@ -31,7 +36,11 @@ namespace Select_obj
         {
             isOK = true;
             string str1 = Convert.ToString(Regex.Match(stringData, db.patternArmPoz));
-
+            if(str1 =="")
+            {
+                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                return null;
+            }
             string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
             uint count = RecognizeFunctions.GetCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2х10-2000, шаг 200, шт.10" количество будет 20
             if (count == 0)
@@ -163,34 +172,69 @@ namespace Select_obj
 
         #endregion Setters and Getters
 
+        public override bool Equals(object obj)
+        {
+            // Проверка на null и на совпадение типов
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            Armatura other = (Armatura)obj;
+            return (this.marka == other.marka)&&(this.armType == other.armType)&&(this.isMetrPogon == other.isMetrPogon)&&(this.isMultiple == other.isMultiple)&&(this.isVedomostDetaley == other.isVedomostDetaley);
+        }
 
+        public override int GetHashCode()
+        {
+            unchecked // Проверка переполнения
+            {
+                int hash = 17;
+                hash = hash * 23 + this.marka.GetHashCode();
+                hash = hash * 23 + this.armType.GetHashCode();
+                hash = hash * 23 + this.isMetrPogon.GetHashCode();
+                hash = hash * 23 + this.isMultiple.GetHashCode();
+                hash = hash * 23 + this.isVedomostDetaley.GetHashCode();
+                return hash;
+            }
+        }
 
+        public static bool operator == (Armatura left, Armatura right)
+        {
+            // Обработка null
+            if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
+            {
+                return true;
+            }
+            if (ReferenceEquals(left, null) || ReferenceEquals(right, null))
+            {
+                return false;
+            }
 
-        //private static ArmType GetArmType(string stringData, string sufix, byte diametr, AcadDatabase db)
-        //{
-        //    isOK = true;
-        //    if (db.armSortaments.ContainsKey(sufix))
-        //    {
-        //        if (db.armSortaments[sufix].ContainsKey(diametr))
-        //        {
-        //            return db.armSortaments[sufix][diametr];
+            return left.Equals(right);
+        }
 
-        //        }
-        //        else
-        //        {
-        //            Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр диаметр {diametr}. Для данного суфикса \"{sufix}\" в арматурном сортаменте отсутствует указанный диаметр. Необходимо либо дополнить сортамент либо изменить диаметр в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-        //            isOK = false;
-        //            return null;
-        //        }
-        //    }
-        //    else
-        //    {
-        //        Messages.Message.MessageBoxNoExit($"\nВ позиции {stringData} неверно задан параметр суфикс {sufix}. Данный суфикс \"{sufix}\" в арматурном сортаменте отсутствует. Необходимо либо дополнить сортамент либо изменить суфикс в детали . Данная позиция не будет добавлена в  перечень деталей.", "Атрибуты блока ведомости деталей заданы неверно!");
-        //        isOK = false;
-        //        return null;
+        public static bool operator !=(Armatura left, Armatura right)
+        {
+            return !(left == right);
+        }
 
-        //    }
-        //}
+        public static Armatura operator +(Armatura thisone, Armatura other)
+        {
+            if ((thisone != other) || other == null)
+            {
+                return thisone;
+            }
+            if(thisone.IsMetrPogony)
+            {
+                uint rezult = thisone.length + other.length;
+                thisone.length = rezult;
+            }
+            else
+            {
+                uint rezult = thisone.count + other.count;
+                thisone.count=rezult;
+            }
+            return thisone;
+        }
 
 
         public void PrintData(Editor ed)

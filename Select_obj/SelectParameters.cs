@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using Select_obj;
 using Select_obj.Utils;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
@@ -55,7 +56,7 @@ namespace Select_Parameters
                 {
                     ed.WriteMessage($"\n\nObject: {obj.ConstrName}");
 
-                    foreach (Armatura armData in obj.ArmPozitionsList)
+                    foreach (Armatura armData in obj.ArmPozitionsList.Values)
                     {
                         armData.PrintData(ed);
                     }
