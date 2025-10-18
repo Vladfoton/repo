@@ -25,7 +25,7 @@ namespace Select_obj
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
         private Dictionary<string, Armatura> armPozitionsList= new Dictionary<string, Armatura>(); // Список арматурных позиций
-
+        //TODO Добавить словари каркасов, закладных деталей, материалов
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
         {
@@ -303,7 +303,77 @@ namespace Select_obj
 
         //
         //_________end ConvertersAtributesToData__________
-        
+
+
+        public override bool Equals(object obj)
+        {
+            // Проверка на null и на совпадение типов
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            Property other = (Property)obj;
+            return ((this.constrName == other.constrName) && (this.specificationHead == other.specificationHead) && (this.vrsType == other.vrsType) && (this.specificationType == other.specificationType) && (this.multipleVrs == other.multipleVrs) && (this.projectCode == other.projectCode) && (this.level == other.level));
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked // Проверка переполнения
+            {
+                int hash = 17;
+                hash = hash * 23 + this.constrName.GetHashCode();
+                hash = hash * 23 + this.specificationHead.GetHashCode();
+                hash = hash * 23 + this.vrsType.GetHashCode();
+                hash = hash * 23 + this.specificationType.GetHashCode();
+                hash = hash * 23 + this.multipleVrs.GetHashCode();
+                hash = hash * 23 + this.projectCode.GetHashCode();
+                hash = hash * 23 + this.level.GetHashCode();
+                return hash;
+            }
+        }
+
+        public static bool operator ==(Property left, Property right)
+        {
+            // Обработка null
+            if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
+            {
+                return true;
+            }
+            if (ReferenceEquals(left, null) || ReferenceEquals(right, null))
+            {
+                return false;
+            }
+
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(Property left, Property right)
+        {
+            return !(left == right);
+        }
+
+        public static Property operator +(Property thisone, Property other)
+        {
+            if ((thisone != other) || other == null)
+            {
+                return thisone;
+            }
+            foreach(KeyValuePair<string,Armatura> arm in other.ArmPozitionsList) // суммирование арматурных позиций
+            {
+                if (thisone.ArmPozitionsList.ContainsKey(arm.Key))
+                {
+                    Armatura rezult = thisone.ArmPozitionsList[arm.Key] + arm.Value;
+                    thisone.ArmPozitionsList[arm.Key] = rezult;
+                }
+                else
+                {
+                    thisone.ArmPozitionsList.Add(arm.Key, arm.Value);
+                }
+            }
+
+            //TODO Добавить  суммирование каркасов, закладных, материалов
+            return thisone;
+        }
 
     }
 }
