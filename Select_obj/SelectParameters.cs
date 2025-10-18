@@ -31,6 +31,7 @@ namespace Select_Parameters
             Database acCurDb = acDoc.Database;
             Editor ed = acDoc.Editor;
             List<Property> propertyList = new List<Property>();
+            Dictionary<string, ConstrElement> constrElementsList = new Dictionary<string, ConstrElement>(); // словарь вида <Марка элемента,ConstrElement>
 
 
 
@@ -48,22 +49,29 @@ namespace Select_Parameters
                     else
                     {
                         BlockReference blockRef = acTrans.GetObject(acSSObjId, OpenMode.ForRead) as BlockReference;
-                        propertyList.Add(new Property(blockRef, acTrans, acDoc, acCurDb, db));
+                        Property currProp = new Property(blockRef, acTrans, acDoc, acCurDb, db);
+                        if (constrElementsList.ContainsKey(currProp.ConstrName))
+                        {
+                            constrElementsList[currProp.ConstrName].AddPropertyElement(currProp);
+                        }
+                        else
+                        {
+                            constrElementsList.Add(currProp.ConstrName, new ConstrElement(currProp));
+                        }
+
                     }
 
                 }
-                foreach (Property obj in propertyList)
+
+                //TEST Печать данных
+                foreach (ConstrElement constrElem in constrElementsList.Values)
                 {
-                    ed.WriteMessage($"\n\nObject: {obj.ConstrName}");
-
-                    foreach (Armatura armData in obj.ArmPozitionsList.Values)
-                    {
-                        armData.PrintData(ed);
-                    }
+                        constrElem.PrintData(ed);
                 }
 
+                TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed);
 
-                db.PrintData(ed); // Тестовая печать данных базы данных
+                //db.PrintData(ed); // Тестовая печать данных базы данных
 
                 acTrans.Commit();
             }

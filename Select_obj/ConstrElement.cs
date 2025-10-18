@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.EditorInput;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -47,7 +48,7 @@ namespace Select_obj
         public void AddPropertyElement(Property property)
         {
             Dictionary<string, Property> rezult = new Dictionary<string, Property>();
-            if (this.PropertyList != null && this.PropertyList.Count != 0 && property != null)
+            if (property != null)
             {
 
                 if (this.PropertyList.ContainsKey(property.Level))
@@ -64,10 +65,11 @@ namespace Select_obj
                         //TODO Добавить блок корректировки данных.
                     }
                 }
-            }
-            else
-            {
-                this.PropertyList.Add(property.Level, property);
+
+                else
+                {
+                    this.PropertyList.Add(property.Level, property);
+                }
             }
         }
 
@@ -75,6 +77,21 @@ namespace Select_obj
             // Функция сравнивает параметры армирования конструктивного элемента с данными в property
         {
             return ((this.projectCode == property.ProjectCode) && (this.constrName == property.ConstrName) && (this.SpecificationHead == property.SpecificationHead) && (this.SpecificationType == property.SpecificationType) && (this.VrsType == property.VrsType) && (this.MultipleVrs == property.MultipleVrs));
+        }
+
+
+        public void PrintData(Editor ed)
+        {
+            ed.WriteMessage($"\n \n Марка конструкции: {this.ConstrName} Шифр: {this.ProjectCode} Шапка спецификации: {this.specificationHead} ВРС групповая {this.vrsType}  Спецификация групповая {this.specificationType}  Множитель для ВРС {this.multipleVrs}");
+            foreach (Property property in this.PropertyList.Values)
+            {
+                ed.WriteMessage($"\nУровень {property.Level}. \n Арматурные элементы:");
+                foreach(Armatura arm in property.ArmPozitionsList.Values)
+                {
+                    arm.PrintData(ed); 
+                }
+            }
+
         }
     }
 }
