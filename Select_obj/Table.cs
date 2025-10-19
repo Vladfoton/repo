@@ -118,7 +118,7 @@ namespace Select_obj
         private void FillTable(Table newTable, ConstrElement constrElement)
         {
             int row = 2;
-
+            //TODO Добавить сортировку позиций
             foreach (Property property in constrElement.PropertyList.Values)
             {
                 foreach(Armatura arm in property.ArmPozitionsList.Values)
@@ -129,7 +129,7 @@ namespace Select_obj
                     if (arm.IsMetrPogony)
                     {
                         newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass}";
-                        newTable.Cells[row, 3].TextString = $"{(arm.Length / 1000):F2}";
+                        newTable.Cells[row, 3].TextString = $"{(arm.Length / 1000):F2}";// TODO Добавить функцию умного округления
                         newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
                         newTable.Cells[row, 4].TextString = $"{(arm.ArmType.Massa1m)}";
                         newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
@@ -141,7 +141,7 @@ namespace Select_obj
                         newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass} L={arm.Length}";
                         newTable.Cells[row, 3].TextString = $"{arm.Count}";
                         newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
-                        newTable.Cells[row, 4].TextString = $"{(arm.Massa):F3}";
+                        newTable.Cells[row, 4].TextString = $"{(arm.Massa):F3}";// TODO Добавить функцию умного округления
                         newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
 
                     }
