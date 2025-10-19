@@ -126,6 +126,8 @@ namespace Select_obj
                     newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");
                     newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
                     newTable.Cells[row, 1].TextString = arm.ArmType.Standart;
+                    newTable.Cells[row, 1].Borders.Left.Margin = 0;
+
                     if (arm.IsMetrPogony)
                     {
                         newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass}";
@@ -147,9 +149,7 @@ namespace Select_obj
                     }
                     row++;  
                 }
-
             }
-
         }
     }
 }
