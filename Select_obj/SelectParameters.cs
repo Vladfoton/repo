@@ -63,13 +63,20 @@ namespace Select_Parameters
 
                 }
 
+
+
                 //TEST Печать данных
                 foreach (ConstrElement constrElem in constrElementsList.Values)
                 {
                         constrElem.PrintData(ed);
                 }
 
-                TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed);
+                //TEST Формирование спецификации
+                foreach (ConstrElement constrElem in constrElementsList.Values)
+                {
+                    TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed, constrElem);
+                }
+
 
                 //db.PrintData(ed); // Тестовая печать данных базы данных
 

@@ -18,29 +18,22 @@ namespace Select_obj
     public class TableSingleConstr
     {
 
-        public TableSingleConstr(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed) 
+        public TableSingleConstr(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement) 
         {
             //Исходные данные для таблицы
             int numCol = 6;
             int numRow = 10;
             string tablestyleName = "Спецификация КЖ";
-            // Установка ширины столбцов и высоты строк
             int[] columnWidthList = new int[] { 15, 60, 65, 10, 15, 20 };
             int[] rowHeigthList = new int[] { 16, 16, 8 };
-            string tableTitle = "Спецификация";
+            string tableTitle = $"Спецификация {constrElement.ConstrName}";
             string[] tableHeader = {"Поз.", "Обозначение", "Наименование", "Кол.", "Масса ед.,кг", "Приме- чание"};
+            LineWeight lineWeigthThick = LineWeight.LineWeight050; // Толщина толстой линии
+            LineWeight lineWeigthThin = LineWeight.LineWeight018;// Толщина тонкой линии
 
             // Создание таблицы
             Table newTable = new Table();
 
-            //Настройка границ
-
-
-            newTable.HorizontalCellMargin (0, 0).Weight = LineWeight.LineWeight025;
-
-            Cell cell = newTable.Cells[0,0];
-            Cell cell1 = newTable.GetCell(1, 1);
-            newTable.Cells.  LineWeight.LineWeight025;
 
             // Настройка стиля таблицы
             ObjectId tableStyleDictId = acCurDb.TableStyleDictionaryId;
@@ -50,8 +43,8 @@ namespace Select_obj
             newTable.TableStyle = tableStyleId;
 
             // Установка размера таблицы
-            newTable.SetSize(numRow, numCol); 
-
+            newTable.SetSize(numRow, numCol);
+            // Установка ширины столбцов и высоты строк
             for (int i = 0; i < columnWidthList.Length; i++)
             {
                 newTable.Columns[i].Width = columnWidthList[i];
@@ -67,12 +60,46 @@ namespace Select_obj
                     newTable.Rows[i].Height = rowHeigthList[rowHeigthList.Length-1];
                 }
             }
+
+            //Настройка границ
+            //Title
+            Cell cell = newTable.Cells[0, 0];
+            cell.Borders.Left.IsVisible = false;
+            cell.Borders.Top.IsVisible = false;
+            cell = newTable.Cells[0, 5];
+            cell.Borders.Right.IsVisible = false;
+            //data
+            for (int col = 0; col < newTable.Columns.Count; col++)
+            {
+                for (int row = 1; row < newTable.Rows.Count; row++)
+                {
+                    newTable.Cells[row, col].Borders.Left.LineWeight = lineWeigthThick;
+                    newTable.Cells[row, col].Borders.Right.LineWeight = lineWeigthThick;
+                    if (row == 1)// Первая строка (Шапка)
+                    {
+                        newTable.Cells[row, col].Borders.Top.LineWeight = lineWeigthThick;
+                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
+                    }
+                    else if(row == newTable.Rows.Count - 1) // Последняя строка
+                    {
+                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
+                    }
+                    else // Строки данных
+                    {
+                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThin;
+                    }
+                }
+            }
+
             // Заполнение заголовка и шапки
             newTable.Cells[0,0].TextString = tableTitle;
             for (int i = 0; i < tableHeader.Length; i++)
             {
                 newTable.Cells[1, i].TextString = tableHeader[i];
             }
+
+            // Заполнение данными
+            FillTable(newTable, constrElement);
 
             // Точка вставки вводится пеользователем
             PromptPointResult ppr = ed.GetPoint("\nУкажите точку вставки:");
@@ -85,6 +112,43 @@ namespace Select_obj
             BlockTableRecord bt = (BlockTableRecord)acTrans.GetObject(acDoc.Database.CurrentSpaceId, OpenMode.ForWrite);
             bt.AppendEntity(newTable);
             acTrans.AddNewlyCreatedDBObject(newTable, true);
+
+        }
+
+        private void FillTable(Table newTable, ConstrElement constrElement)
+        {
+            int row = 2;
+
+            foreach (Property property in constrElement.PropertyList.Values)
+            {
+                foreach(Armatura arm in property.ArmPozitionsList.Values)
+                {
+                    newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");
+                    newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 1].TextString = arm.ArmType.Standart;
+                    if (arm.IsMetrPogony)
+                    {
+                        newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass}";
+                        newTable.Cells[row, 3].TextString = $"{(arm.Length / 1000):F2}";
+                        newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                        newTable.Cells[row, 4].TextString = $"{(arm.ArmType.Massa1m)}";
+                        newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+                        newTable.Cells[row, 5].TextString = $"п.м.";
+                        newTable.Cells[row, 5].Alignment = CellAlignment.MiddleCenter;
+                    }
+                    else
+                    {
+                        newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass} L={arm.Length}";
+                        newTable.Cells[row, 3].TextString = $"{arm.Count}";
+                        newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                        newTable.Cells[row, 4].TextString = $"{(arm.Massa):F3}";
+                        newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+
+                    }
+                    row++;  
+                }
+
+            }
 
         }
     }
