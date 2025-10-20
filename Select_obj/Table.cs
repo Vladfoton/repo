@@ -138,13 +138,13 @@ namespace Select_obj
             {
                 if(constrElement.PropertyList.Count>1)
                 {
-                    newTable.Cells[row, 2].TextString = property.Level; // TODO Добавить подчеркивание
+                    newTable.Cells[row, 2].TextString = @"{\L" + property.Level + @"\l}";
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
                 }
                 if(property.ArmPozitionsList.Count>0)
                 {
-                    newTable.Cells[row, 2].TextString = "%%UДетали";// TODO Добавить подчеркивание
+                    newTable.Cells[row, 2].TextString = @"{\L" + "Детали" + @"\l}";
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
                 }

@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.Geometry;
 using System;
 using System.Collections.Generic;
 using Select_obj.Utils;
+using System.Runtime.CompilerServices;
 
 
 namespace Select_obj
@@ -25,6 +26,8 @@ namespace Select_obj
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
         private Dictionary<string, Armatura> armPozitionsList= new Dictionary<string, Armatura>(); // Список арматурных позиций
+        public List<string> sortedArmKeys = new List<string>();
+        
         //TODO Добавить словари каркасов, закладных деталей, материалов
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
@@ -102,7 +105,9 @@ namespace Select_obj
                 }
             }
 
-
+            sortedArmKeys = new List<string>(this.ArmPozitionsList.Keys);
+            sortedArmKeys = sortedArmKeys.OrderBy(p => p.Name).ThenByDescending(p => p.Age);
+            
         }
 
 

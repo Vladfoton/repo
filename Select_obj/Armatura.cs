@@ -28,7 +28,8 @@ namespace Select_obj
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
         private bool isMultiple; // если true то количество умножается на коэффициет для нескольких слоев арматуры (например гнутые позиции не умножаются)
         private uint count; // Количество  Если поз в пог метрах то count =1
-
+        private uint armGradeLevel;
+        public static char[] armGradeList = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T' };// Порядок сортировки гнутых арматурных позиций
         private static bool isOK; // Служебная переменная контроля распознавания данных
 
 
@@ -135,7 +136,7 @@ namespace Select_obj
             {
                 this.Massa = armType.Massa1m * this.Length; // Если позиция штучная то масса равна массе 1 пог метра * длинну позиции
             }
-
+            this.armGradeLevel = Functions.Functions.ArmGetGradeLevel(this.Marka, this.ArmType.Diametr, this.IsMetrPogony, armGradeList);// число для сортировки позиций в спецификации
         }
 
         public Armatura(ArmDetal armDetal, uint count)
@@ -150,6 +151,7 @@ namespace Select_obj
             this.IsVedomostDetaley = armDetal.IsVedomostDetaley;
             this.Count = count;
             this.Massa = armDetal.Massa;
+            this.armGradeLevel = Functions.Functions.ArmGetGradeLevel(this.Marka, this.ArmType.Diametr, this.IsMetrPogony, armGradeList);// число для сортировки позиций в спецификации
         }
 
 
@@ -172,6 +174,9 @@ namespace Select_obj
         public bool IsMetrPogony { get { return this.isMetrPogon; } set { this.isMetrPogon = value; } }
         public bool IsMultiple { get { return this.isMultiple; } set { this.isMultiple = value; } }
         public uint Count { get { return this.count; } set { this.count = value; } }
+
+        public uint ArmGradeLevel
+        { get { return this.armGradeLevel; } set { this.armGradeLevel = value; } }
 
         #endregion Setters and Getters
 

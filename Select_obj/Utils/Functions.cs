@@ -2,8 +2,11 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
+using Select_obj;
+using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
@@ -365,6 +368,39 @@ namespace Functions
             {
                 return Convert.ToString(Math.Round(num, 3)).Replace(".", ","); // округляем до 3 знаков после запятой
             }
+        }
+
+        public static uint ArmGetGradeLevel(string marka, byte diametr, bool isMetrPogon, char[] armGradeLevel)
+        {
+
+            uint gradeLevel = 0;
+            gradeLevel += isMetrPogon ? 1000000u : 0u;
+            gradeLevel += Char.IsLetter(marka, 0) ? 100000u : 0u;
+            gradeLevel += diametr * 1000u;
+
+            for (uint i = 0; i < armGradeLevel.Length; i++)
+            {
+                if (marka[0] == armGradeLevel[i])
+                {
+                    gradeLevel += i * 100000u;
+                }
+            }
+            if (marka.Contains('-'))
+            {
+                int dashIndex = marka.IndexOf('-');
+                gradeLevel += uint.Parse(marka.Substring(dashIndex + 1));
+            }
+
+            if (marka.Contains('г'))
+            {
+                gradeLevel += 100000;
+            }
+            if (marka.Contains('в'))
+            {
+                gradeLevel += 200000;
+            }
+
+            return gradeLevel;
         }
 
 

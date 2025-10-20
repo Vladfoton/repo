@@ -18,6 +18,7 @@ namespace Select_obj.Utils
         public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
         public string patternArmPoz = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВв]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
         public short minLenArmPoz = 40;  //Минимальная длина арматурной позиции (Меньше этой длинны будет считаться подмаркой.
+        public char[] armGradeLevel = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T'};// Порядок сортировки гнутых арматурных позиций
 
         // Сортамент
         public AcadDatabase(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed)
