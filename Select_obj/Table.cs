@@ -22,7 +22,7 @@ namespace Select_obj
         {
             //Исходные данные для таблицы
             int numCol = 6;
-            int numRow = 20;//TODO Добавить автоматическое вычисление количества строк
+            int numRow = Functions.Functions.GetSpecRowCount(constrElement);
             string tablestyleName = "Спецификация КЖ";
             int[] columnWidthList = new int[] { 15, 55, 65, 15, 15, 20 };
             int[] rowHeigthList = new int[] { 16, 16, 8 };
@@ -147,7 +147,9 @@ namespace Select_obj
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
                 }
-                foreach(Armatura arm in property.sortedArmValues)
+                List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
+                sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
+                foreach (Armatura arm in sortedArmValues)
                 {
                     if(arm.IsVedomostDetaley) isVedDet=true;
                     newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");
@@ -176,6 +178,7 @@ namespace Select_obj
                     }
                     row++;  
                 }
+                //row++;
             }
             if(isVedDet)
             {

@@ -26,7 +26,6 @@ namespace Select_obj
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
         private Dictionary<string, Armatura> armPozitionsList= new Dictionary<string, Armatura>(); // Список арматурных позиций
-        public List<Armatura> sortedArmValues = new List<Armatura>();
         
         //TODO Добавить словари каркасов, закладных деталей, материалов
 
@@ -105,8 +104,6 @@ namespace Select_obj
                 }
             }
 
-            this.sortedArmValues = new List<Armatura>(this.ArmPozitionsList.Values);
-            this.sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
 
         }
 

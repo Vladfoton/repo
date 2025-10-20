@@ -352,26 +352,34 @@ namespace Functions
         }
         public static string RoundDigit(float num)
         {
+            string rezult = string.Empty;
             if (num > 9999.999)
             {
-                return Convert.ToString(Math.Round(num, 0)).Replace(".",","); // округляем до целого числа
+                rezult= (Convert.ToString(Math.Round(num, 0)).Replace(".",",")); // округляем до целого числа
             }
             else if (num > 999.999)
             {
-                return Convert.ToString(Math.Round(num, 1)).Replace(".", ","); // округляем до 1 знака после запятой
+                rezult =  Convert.ToString(Math.Round(num, 1)).Replace(".", ","); // округляем до 1 знака после запятой
             }
             else if (num > 99.999)
             {
-                return Convert.ToString(Math.Round(num, 2)).Replace(".", ","); // округляем до 2 знаков после запятой
+                rezult = Convert.ToString(Math.Round(num, 2)).Replace(".", ","); // округляем до 2 знаков после запятой
             }
             else
             {
-                return Convert.ToString(Math.Round(num, 3)).Replace(".", ","); // округляем до 3 знаков после запятой
+                rezult = Convert.ToString(Math.Round(num, 3)).Replace(".", ","); // округляем до 3 знаков после запятой
             }
+            if(num <= 9999.999 && !rezult.Contains(',')) //Если после округления получилось целое число то добавить ",0"
+            {
+                rezult += ",0";
+            }
+            return rezult;
         }
 
+
+
         public static uint ArmGetGradeLevel(string marka, byte diametr, bool isMetrPogon, char[] armGradeLevel)
-        {
+        {   // Функция формирует число для сортировки арматурных позиций в спецификации.
             //  a.b.c.dd.eeeee
             // a - Форма стержня (Индекс в массиве armGradeLevel)
             // b - 1 если штучная, 0 - м.п.
@@ -408,6 +416,26 @@ namespace Functions
             return gradeLevel;
         }
 
+
+        public static int GetSpecRowCount(ConstrElement constrElement)
+        {
+            int rowCount = 0;
+            // Необходимая высота спецификации для арматурнях позиций
+            foreach (Property property in constrElement.PropertyList.Values)
+            {
+                rowCount += property.ArmPozitionsList.Count;
+            }
+
+            if (constrElement.PropertyList.Count == 1)
+            {
+                return rowCount +6;
+            }
+            else
+            {
+                return rowCount + 5 + constrElement.PropertyList.Count * 2;
+            }
+
+        }
 
 
     }
