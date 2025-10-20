@@ -347,6 +347,27 @@ namespace Functions
 
 
         }
+        public static string RoundDigit(float num)
+        {
+            if (num > 9999.999)
+            {
+                return Convert.ToString(Math.Round(num, 0)).Replace(".",","); // округляем до целого числа
+            }
+            else if (num > 999.999)
+            {
+                return Convert.ToString(Math.Round(num, 1)).Replace(".", ","); // округляем до 1 знака после запятой
+            }
+            else if (num > 99.999)
+            {
+                return Convert.ToString(Math.Round(num, 2)).Replace(".", ","); // округляем до 2 знаков после запятой
+            }
+            else
+            {
+                return Convert.ToString(Math.Round(num, 3)).Replace(".", ","); // округляем до 3 знаков после запятой
+            }
+        }
+
+
 
     }
 }
