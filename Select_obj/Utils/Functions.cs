@@ -420,7 +420,8 @@ namespace Functions
         public static int GetSpecRowCount(ConstrElement constrElement)
         {
             int rowCount = 0;
-            // Необходимая высота спецификации для арматурнях позиций
+            // Функция определяет необходимую высоту спецификации для арматурнях позиций
+            // TODO Добавить с учетом каркасов, закладных и материалов
             foreach (Property property in constrElement.PropertyList.Values)
             {
                 rowCount += property.ArmPozitionsList.Count;
