@@ -133,7 +133,6 @@ namespace Select_obj
         {
             int row = 2;
             bool isVedDet = false;
-            //TODO Добавить сортировку позиций
             foreach (Property property in constrElement.PropertyList.Values)
             {
                 if(constrElement.PropertyList.Count>1)
@@ -148,7 +147,7 @@ namespace Select_obj
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
                 }
-                foreach(Armatura arm in property.ArmPozitionsList.Values)
+                foreach(Armatura arm in property.sortedArmValues)
                 {
                     if(arm.IsVedomostDetaley) isVedDet=true;
                     newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");

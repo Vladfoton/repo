@@ -372,32 +372,37 @@ namespace Functions
 
         public static uint ArmGetGradeLevel(string marka, byte diametr, bool isMetrPogon, char[] armGradeLevel)
         {
-
+            //  a.b.c.dd.eeeee
+            // a - Форма стержня (Индекс в массиве armGradeLevel)
+            // b - 1 если штучная, 0 - м.п.
+            // c - Индекс класса арматуры 0 - А500,  1 - А240, 2- Вр1 
+            // dd - диаметр
+            // eeeee - Индекс или длинна штучной позиции
             uint gradeLevel = 0;
-            gradeLevel += isMetrPogon ? 1000000u : 0u;
-            gradeLevel += Char.IsLetter(marka, 0) ? 100000u : 0u;
-            gradeLevel += diametr * 1000u;
+            gradeLevel += !isMetrPogon ? 100000000u : 0u;            // b - 1 если штучная, 0 - м.п.
+            //gradeLevel += !Char.IsLetter(marka, 0) ? 10000000u : 0u;
+            gradeLevel += diametr * 100000u; // dd - диаметр
 
             for (uint i = 0; i < armGradeLevel.Length; i++)
             {
                 if (marka[0] == armGradeLevel[i])
                 {
-                    gradeLevel += i * 100000u;
+                    gradeLevel += i * 1000000000u;// a - Форма стержня (Индекс в массиве armGradeLevel)
                 }
             }
             if (marka.Contains('-'))
             {
                 int dashIndex = marka.IndexOf('-');
-                gradeLevel += uint.Parse(marka.Substring(dashIndex + 1));
+                gradeLevel += uint.Parse(marka.Substring(dashIndex + 1));// eeeee - Индекс или длинна штучной позиции
             }
 
             if (marka.Contains('г'))
             {
-                gradeLevel += 100000;
+                gradeLevel += 10000000;// c - Индекс класса арматуры 0 - А500,  1 - А240, 2- Вр1 
             }
             if (marka.Contains('в'))
             {
-                gradeLevel += 200000;
+                gradeLevel += 20000000;// c - Индекс класса арматуры 0 - А500,  1 - А240, 2- Вр1 
             }
 
             return gradeLevel;

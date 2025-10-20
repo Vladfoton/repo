@@ -28,7 +28,7 @@ namespace Select_obj
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
         private bool isMultiple; // если true то количество умножается на коэффициет для нескольких слоев арматуры (например гнутые позиции не умножаются)
         private uint count; // Количество  Если поз в пог метрах то count =1
-        private uint armGradeLevel;
+        public uint armGradeLevel;
         public static char[] armGradeList = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T' };// Порядок сортировки гнутых арматурных позиций
         private static bool isOK; // Служебная переменная контроля распознавания данных
 
@@ -247,7 +247,7 @@ namespace Select_obj
 
         public void PrintData(Editor ed)
         {
-            ed.WriteMessage($"\n Марка: {this.Marka} Диаметр: {this.ArmType.Diametr} Длинна: {this.Length} Масса {this.Massa}  Количество {this.Count}  Класс {this.ArmType.Klass}  Стандарт {this.armType.Standart}");
+            ed.WriteMessage($"\n Марка: {this.Marka} Диаметр: {this.ArmType.Diametr} Длинна: {this.Length} Масса {this.Massa}  Количество {this.Count}  Класс {this.ArmType.Klass}  Стандарт {this.armType.Standart}  armGradeLevel : {this.armGradeLevel}");
 
         }
     }
