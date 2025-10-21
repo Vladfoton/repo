@@ -17,9 +17,6 @@ namespace Select_obj
 
         // Класс арматурной позиции
 
-
-        // TODO добавить возможность формирования из базы данных (получение из блока autocad)
-
         private string marka;
         private ArmType armType;
         private uint length;
@@ -36,10 +33,10 @@ namespace Select_obj
         public static Armatura Create(string stringData, AcadDatabase db, byte armMultiple)
         {
             isOK = true;
-            string str1 = Convert.ToString(Regex.Match(stringData, db.patternArmPoz));
+            string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
             if(str1 =="")
             {
-                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
                 return null;
             }
             string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
@@ -69,7 +66,7 @@ namespace Select_obj
                 //TODO Заменить на функции Recognize
                 if (UInt32.TryParse(len, out len_num))
                 {
-                    if (len_num < db.minLenArmPoz)
+                    if (len_num < db.minLenPoz)
                     {
                         Messages.Message.MessageBoxNoExit($"В строке {stringData} распознана марка {marka}-{len}.\n Данная марка может быть арматурной деталью, но в ведомости деталей эта марка отсутствует.\n Возможно необходимо добавить позицию в ведомость деталей.\nДанная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
                         return null; // Если длинна меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается
@@ -107,8 +104,6 @@ namespace Select_obj
                 }
 
             }
-
-
         }
 
         public Armatura(string marka, ArmType armType, uint length, bool isVedomostDetaley, bool isMetrPogony, uint count)
@@ -124,11 +119,10 @@ namespace Select_obj
                 this.Length = length * count;
                 this.Count = 1;
             }
-            else// Если позиция штучная то длина = длина, а количество =1
+            else// Если позиция штучная то длина = длина, а количество =count
             {
                 this.Length = length;
                 this.Count = count;
-
             }
             if (this.IsMetrPogony)
                 this.Massa = armType.Massa1m; // Если позиция в погонных метрах то масса равна массе 1 пог метра

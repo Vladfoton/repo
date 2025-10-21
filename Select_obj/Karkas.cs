@@ -1,0 +1,135 @@
+﻿using Select_obj.Utils;
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
+
+namespace Select_obj
+{
+    public class Karkas
+    {
+        // Класс позиции каркаса или сетки (Элемент соостоящий из нескольких арматурных стержней)
+
+        private string marka; // Марка каркаса (например КП1)
+        private string standart; // Стандарт (например 10-24-1-КЖ.И-КП1
+        private uint length; // Длинна для каркасов в п.м. Если поз штучная то length = 1000
+        private uint count; // Количество  Если поз в пог метрах то count =1
+        private float massa;// Масса 1 ед каркаса
+        private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
+        private List<Armatura> armList = new List<Armatura>(); // Список арматурных позиций входищих в каркас
+
+        public uint karkasGradeLevel; // Число для сортировки каркасов
+        public static string[] karkasGradeList = new string[] { "_", "КП", "Кп", "KП", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
+
+
+        public static Karkas Create(string stringData, AcadDatabase db)
+        {
+            string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternKarkasPoz));
+            bool isMetrPogon=false;
+            if (str1 == "")
+            {
+                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону позиции каркаса. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                return null;
+            }
+            uint len_num = 0;
+            string lenString = Convert.ToString(Regex.Match(str1, @"(\-|\(L=)\d+")).Trim(@" -L=".ToCharArray());
+            string marka = Convert.ToString(Regex.Match(str1, @"[КСKC]\W*\d{1,2}[ ,-\\^\s]")).Trim(@" ,-\".ToCharArray());
+            if (lenString != "" && UInt32.TryParse(lenString, out len_num))
+            {
+                if (len_num != 0 && len_num < db.minLenPoz)
+                {
+                    marka = marka + lenString;
+                    isMetrPogon= false;
+                }
+                else
+                {
+                    isMetrPogon = true;
+                }
+            }
+
+            if (!db.karkasList.ContainsKey(marka))
+            {
+                Messages.Message.MessageBoxNoExit($"В строке {stringData} распознана марка {marka}.\n Данная марка может быть каркасом, но в списке каркасов эта марка отсутствует.\n Возможно необходимо добавить этот каркас в список каркасов.\nДанная позиция не будет добавлена в спецификацию", "Ошибка создания позиции каркаса");
+                return null; // Если эта позиция отсутствует в списке каркасов, то позиция создана небудет
+            }
+
+            uint count = RecognizeFunctions.GetCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2хКП1-2000, шаг 200, шт.10" количество будет 20шт
+            if (count == 0)
+
+            {
+                Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознано количество {count}.  Данная позиция не будет добавлена в спецификацию", "Ошибка создания позиции каркаса");
+                return null; // Если количество равно 0 то позиция не создается
+            }
+
+            return new Karkas(marka, db.projectCode, len_num,  count,  db.karkasList[marka], isMetrPogon);
+        }
+
+        public Karkas(string marka, string standart, uint length, uint count, List<Armatura> armList, bool isMetrPogon)
+        {
+            this.Marka = marka;
+            this.Standart = standart;
+            this.Length = length;
+            this.Count = count;
+            this.ArmList = armList;
+            this.Massa = 0; // Фиктивное присвоение для запуска settera
+            this.IsMetrPogon = isMetrPogon;
+            this.karkasGradeLevel = 0; // TODO Добавить функцию вычисления GradeLevel
+        }
+
+        #region setter and getters
+
+        public string Marka
+        {
+            get { return this.marka; }
+            set { this.marka = value; }
+        }
+        public string Standart
+        {
+            get { return this.standart; }
+            set { this.standart = value; }
+        }
+        public uint Length
+        {
+            get { return this.length; }
+            set { this.length = value; }
+        }
+        public uint Count
+            { get { return this.count; }
+            set { this.count = value; }
+        }
+
+        public List<Armatura> ArmList
+        {
+            get { return this.armList; }
+            set { this.armList= value; }
+        }
+
+        public float Massa
+        {
+            get { return this.massa; }
+            set
+            {
+                float massa = 0f;
+                foreach (Armatura arm in this.armList)
+                {
+                    massa += arm.Massa * arm.Count;
+                }
+                this.massa = massa;
+            }
+        }
+
+        public bool IsMetrPogon
+        {
+            get { return this.isMetrPogon; }
+            set {this.isMetrPogon = value;}
+        }
+
+# endregion setter and getters
+
+
+
+
+
+
+    }
+}
