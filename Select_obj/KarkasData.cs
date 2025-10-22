@@ -13,12 +13,17 @@ namespace Select_obj
         private string naimenovanie;
         private List<Armatura> karkasData= new List<Armatura>();
         private uint gradeLevel;
+        private uint massa;
+
     }
 
 
-    public KarkasData() 
+    public KarkasData(KarkasData karkasData) 
         { 
-
+            this.Marka = karkasData.Marka;
+            this.Oboznachenie = karkasData.Oboznachenie;
+            this.Naimenovanie = karkasData.Naimenovanie;
+            this.karkasData = karkasData.A
         }
 
         #region setters and getters
@@ -30,6 +35,15 @@ namespace Select_obj
 
         public string Naimenovanie
         { get { return this.naimenovanie; } set { this.naimenovanie = value; } }
+
+        public uint GradeLevel
+        { get { return this.gradeLevel; } set { this.gradeLevel = value; } }
+
+        public List<Armatura> KarkasData
+        { get { return this.karkasData; } set { this.karkasData = value } }
+
+        #endregion setters and getters
+
 
 
     }
