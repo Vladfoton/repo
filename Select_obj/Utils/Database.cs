@@ -52,18 +52,25 @@ namespace Select_obj.Utils
                 if (blockRef != null)
                 {
                     Dictionary<string, string> blockAtrs = Functions.Functions.ReadBlockAtr(acTrans, blockRef);
+                    //TEST
+                    foreach(KeyValuePair<string, string> vd in blockAtrs)
+                    {
+                        ed.WriteMessage($"***  {vd.Key}   {vd.Value}");
+                    }
+                    //END TEST
+
                     KarkasData karkas = KarkasData.Create(blockAtrs, this.armSortaments);
                     if (karkas != null)
                     {
-                        if (!this.karkasList.ContainsKey(blockAtrs["MARKA"]))
+                        if (!this.karkasList.ContainsKey(karkas.Marka))
                         {
-                            this.karkasList.Add(blockAtrs["MARKA"], karkas);
+                            this.karkasList.Add(karkas.Marka, karkas);
                         }
                         else
                         {
-                            if (karkas != this.karkasList[blockAtrs["MARKA"]])
+                            if (karkas != this.karkasList[karkas.Marka])
                             {
-                                Messages.Message.MessageBoxNoExit($"Имеются несколько блоков с маркой каркаса {blockAtrs["Marka"]} с разными параметрами. Необходимо или удалить дубликаты или сделать блоки с идентичными данными", "Ошибка в блоках Каркас");
+                                Messages.Message.MessageBoxNoExit($"Имеются несколько блоков с маркой каркаса {karkas.Marka} с разными параметрами. Необходимо или удалить дубликаты или сделать блоки с идентичными данными", "Ошибка в блоках Каркас");
                             }
                         }
 
@@ -186,6 +193,18 @@ namespace Select_obj.Utils
             {
                 ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
             }
+
+            ed.WriteMessage($"\n\nСписок каркасов :");
+            foreach (KeyValuePair<string, KarkasData> karkasData in this.karkasList)
+            {
+                ed.WriteMessage($"\nМарка каркаса: {karkasData.Key}, Наименование : {karkasData.Value.Naimenovanie}, Обозначение: {karkasData.Value.Oboznachenie}");
+                foreach(Armatura arm in karkasData.Value.ArmList)
+                {
+                    arm.PrintData(ed);
+                }
+
+            }
+
 
 
 

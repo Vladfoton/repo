@@ -134,11 +134,11 @@ namespace Functions
         {
             // Получаем блоки из текущего пространства листа (Model Space)
             BlockTableRecord ms = (BlockTableRecord)acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
-
+            List<BlockReference> rezult = new List<BlockReference>();
             foreach (ObjectId objId in ms)
 
             {
-                List<BlockReference> result = new List<BlockReference>();
+                //List<BlockReference> result = new List<BlockReference>();
                 // Открываем объект для чтения
                 using (Entity obj = (Entity)acTrans.GetObject(objId, OpenMode.ForRead))
                 {
@@ -474,6 +474,22 @@ namespace Functions
             }
 
         }
+
+        public static bool KarkasCompareLists(List<Armatura> list1, List<Armatura> list2)
+        {
+            //Сравнение списков арматуры для сравнения каркасов
+            if(list1.Count != list2.Count) return false;
+            for (int i = 0; i < list1.Count; i++) 
+            {
+            if(list1[i] != list2[i]) return false;
+            if (list1[i].Count != list2[i].Count) return false;
+                if (list1[i].Length != list2[i].Length) return false;
+            }
+            return true;
+
+        }
+
+
 
 
     }

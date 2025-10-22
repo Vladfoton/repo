@@ -24,63 +24,103 @@ namespace Select_obj
             if (oboznachenie == null || oboznachenie == "") return null;
             string naimenovanie = blockAtrList["NAIMENOVANIE"];
             if (naimenovanie == null || naimenovanie == "") return null;
-            if (blockAtrList.Remove("MARKA") && blockAtrList.Remove("OBOZNACHENIE") && blockAtrList.Remove("NAIMENOVANIE"))
+            blockAtrList.Remove("MARKA");
+            blockAtrList.Remove("OBOZNACHENIE");
+            blockAtrList.Remove("NAIMENOVANIE");
+
+            List<Armatura> armList1 = new List<Armatura>();
+            foreach (string stringData in blockAtrList.Values)
             {
-                private List<Armatura> armList = new List<Armatura>();
-                foreach (string stringData in blockAtrList.Values)
+                Armatura arm = Armatura.Create(stringData, armSortament);
+                if (arm != null)
                 {
-                    Armatura arm = Armatura.Create(stringData, armSortament);
-                    if (arm != null)
-                    {
-                        armList.Add(arm);
-                    }
-
-
-
-                    else
-                    {
-                        return null;
-                    }
+                    armList1.Add(arm);
                 }
+                else
+                {
+                    return null;
+                }
+            }
 
-                if (armList != null && armList.Count > 0)
-{
-    return new KarkasData(marka, oboznachenie, naimenovanie, armList);
-}
-return null;
+
+
+            if (armList1 != null && armList1.Count > 0)
+            {
+                return new KarkasData(marka, oboznachenie, naimenovanie, armList1);
+            }
+            return null;
 
         }
-}
-
-
 
         public KarkasData(string marka, string oboznachenie, string naimenovanie, List<Armatura> armList)
-{
-    this.Marka = marka;
-    this.Oboznachenie = oboznachenie;
-    this.Naimenovanie = naimenovanie;
-    this.ArmList = armList;
-}
+        {
+            this.Marka = marka;
+            this.Oboznachenie = oboznachenie;
+            this.Naimenovanie = naimenovanie;
+            this.ArmList = armList;
+        }
 
-#region setters and getters
+        #region setters and getters
 
-public string Marka
-{ get { return this.marka; } set { this.marka = value; } }
-public string Oboznachenie
-{ get { return this.oboznachenie; } set { this.oboznachenie = value; } }
+        public string Marka
+        { get { return this.marka; } set { this.marka = value; } }
+        public string Oboznachenie
+        { get { return this.oboznachenie; } set { this.oboznachenie = value; } }
 
-public string Naimenovanie
-{ get { return this.naimenovanie; } set { this.naimenovanie = value; } }
+        public string Naimenovanie
+        { get { return this.naimenovanie; } set { this.naimenovanie = value; } }
 
-public uint GradeLevel
-{ get { return this.gradeLevel; } set { this.gradeLevel = value; } }
+        public uint GradeLevel
+        { get { return this.gradeLevel; } set { this.gradeLevel = value; } }
 
-public List<Armatura> ArmList
-{ get { return this.armList; } set { this.armList = value; } }
+        public List<Armatura> ArmList
+        { get { return this.armList; } set { this.armList = value; } }
 
         #endregion setters and getters
 
+        public override bool Equals(object obj)
+        {
+            // Проверка на null и на совпадение типов
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            KarkasData other = (KarkasData)obj;
 
+            return (this.Marka == other.Marka) && (this.Oboznachenie == other.Oboznachenie) && (this.Naimenovanie == other.Naimenovanie) && Functions.Functions.KarkasCompareLists(this.armList, other.ArmList);
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked // Проверка переполнения
+            {
+                int hash = 17;
+                hash = hash * 23 + this.Marka.GetHashCode();
+                hash = hash * 23 + this.Oboznachenie.GetHashCode();
+                hash = hash * 23 + this.Naimenovanie.GetHashCode();
+                hash = hash * 23 + this.ArmList.GetHashCode();
+                return hash;
+            }
+        }
+        public static bool operator == (KarkasData left, KarkasData right)
+        {
+            // Обработка null
+            if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
+            {
+                return true;
+            }
+            if (ReferenceEquals(left, null) || ReferenceEquals(right, null))
+            {
+                return false;
+            }
+
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(KarkasData left, KarkasData right)
+        {
+            return !(left == right);
+        }
 
     }
 }

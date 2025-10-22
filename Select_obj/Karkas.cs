@@ -69,7 +69,7 @@ namespace Select_obj
             this.Standart = standart;
             this.Length = length;
             this.Count = count;
-            this.ArmList = karkasData;
+            this.ArmList = karkasData.ArmList;
             this.Massa = 0; // Фиктивное присвоение для запуска settera
             this.IsMetrPogon = isMetrPogon;
             this.karkasGradeLevel = 0; // TODO Добавить функцию вычисления GradeLevel
