@@ -1,4 +1,5 @@
-﻿using Select_obj.Utils;
+﻿using Autodesk.AutoCAD.EditorInput;
+using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -32,7 +33,7 @@ namespace Select_obj
             }
             uint len_num = 0;
             string lenString = Convert.ToString(Regex.Match(str1, @"(\-|\(L=)\d+")).Trim(@" -L=".ToCharArray());
-            string marka = Convert.ToString(Regex.Match(str1, @"[КСKC]\W*\d{1,2}[ ,-\\^\s]")).Trim(@" ,-\".ToCharArray());
+            string marka = Convert.ToString(Regex.Match(str1, @"^[КСKC][\w]*\d{1,2}")).Trim(@" ,-\".ToCharArray());
             if (lenString != "" && UInt32.TryParse(lenString, out len_num))
             {
                 if (len_num != 0 && len_num < db.minLenPoz)
@@ -127,7 +128,75 @@ namespace Select_obj
         #endregion setter and getters
 
 
+        public override bool Equals(object obj)
+        {
+            // Проверка на null и на совпадение типов
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            Karkas other = (Karkas)obj;
+            return (this.marka == other.marka) && (this.standart == other.standart) && (this.isMetrPogon == other.isMetrPogon) && (this.massa == other.massa);
+        }
 
+        public override int GetHashCode()
+        {
+            unchecked // Проверка переполнения
+            {
+                int hash = 17;
+                hash = hash * 23 + this.marka.GetHashCode();
+                hash = hash * 23 + this.standart.GetHashCode();
+                hash = hash * 23 + this.isMetrPogon.GetHashCode();
+                hash = hash * 23 + this.massa.GetHashCode();
+                return hash;
+            }
+        }
+
+        public static bool operator ==(Karkas left, Karkas right)
+        {
+            // Обработка null
+            if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
+            {
+                return true;
+            }
+            if (ReferenceEquals(left, null) || ReferenceEquals(right, null))
+            {
+                return false;
+            }
+
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(Karkas left, Karkas right)
+        {
+            return !(left == right);
+        }
+
+        public static Karkas operator +(Karkas thisone, Karkas other)
+        {
+            if ((thisone != other) || other == null)
+            {
+                return thisone;
+            }
+            if (thisone.IsMetrPogon)
+            {
+                uint rezult = thisone.length + other.length;
+                thisone.length = rezult;
+            }
+            else
+            {
+                uint rezult = thisone.count + other.count;
+                thisone.count = rezult;
+            }
+            return thisone;
+        }
+
+
+        public void PrintData(Editor ed)
+        {
+            ed.WriteMessage($"\n Марка: {this.Marka} Стандарт: {this.Standart} Длинна: {this.Length}   Количество {this.Count}  Масса {this.Massa} armGradeLevel : {this.karkasGradeLevel}");
+
+        }
 
 
 

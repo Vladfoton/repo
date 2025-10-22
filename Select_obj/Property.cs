@@ -1,10 +1,9 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.Geometry;
+﻿using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
-using Select_obj.Utils;
-using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 
 
 namespace Select_obj
@@ -25,8 +24,8 @@ namespace Select_obj
         //private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
         private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
-        private Dictionary<string, Armatura> armPozitionsList= new Dictionary<string, Armatura>(); // Список арматурных позиций
-        
+        private Dictionary<string, Armatura> armPozitionsList = new Dictionary<string, Armatura>(); // Список арматурных позиций
+        private Dictionary<string, Karkas> karkasList = new Dictionary<string, Karkas>(); // Список каркасов
         //TODO Добавить словари каркасов, закладных деталей, материалов
 
         public Property(BlockReference blockRef, Transaction acTrans, Document doc, Database acDb, AcadDatabase db)
@@ -91,15 +90,35 @@ namespace Select_obj
             List<string> listOfLeadersAndBlocks = Functions.Functions.SelectByCoordAndFilter(acTrans, doc, acDb, blockRef, "INSERT,MULTILEADER", "Мультивыноска v1.1");
             foreach (string stringData in listOfLeadersAndBlocks)
             {
-                Armatura arm = Armatura.Create(stringData, db, this.multipleData);
-                if (arm != null)
-                {   if (this.armPozitionsList.ContainsKey(arm.Marka))
-                        {
-                        this.armPozitionsList[arm.Marka] = this.armPozitionsList[arm.Marka] + arm;
-                    }
-                    else
+
+                if (Regex.IsMatch(stringData, AcadDatabase.patternArmPoz)) // Если строка соответствует шаблону арматурной позиции
+                {
+                    Armatura arm = Armatura.Create(stringData, db, this.multipleData);
+                    if (arm != null)
                     {
-                        this.armPozitionsList.Add(arm.Marka, arm);
+                        if (this.armPozitionsList.ContainsKey(arm.Marka))
+                        {
+                            this.armPozitionsList[arm.Marka] = this.armPozitionsList[arm.Marka] + arm;
+                        }
+                        else
+                        {
+                            this.armPozitionsList.Add(arm.Marka, arm);
+                        }
+                    }
+                }
+                else if (Regex.IsMatch(stringData, AcadDatabase.patternKarkasPoz)) // TEST
+                {
+                    Karkas karkas = Karkas.Create(stringData, db);
+                    if (karkas != null)
+                    {
+                        if (this.karkasList.ContainsKey(karkas.Marka))
+                        {
+                            this.karkasList[karkas.Marka] = this.karkasList[karkas.Marka] + karkas;
+                        }
+                        else
+                        {
+                            this.karkasList.Add(karkas.Marka, karkas);
+                        }
                     }
                 }
             }
@@ -108,7 +127,7 @@ namespace Select_obj
         }
 
 
-        
+
         //_________start setters and getters______________
         //
         #region setters and getters
@@ -167,6 +186,12 @@ namespace Select_obj
             set { this.armPozitionsList = value; }
         }
 
+        public Dictionary<string, Karkas> KarkasList
+        {
+            get { return this.karkasList; }
+            set { this.karkasList = value; }
+        }
+
         #endregion setters and getters
 
         //
@@ -191,8 +216,8 @@ namespace Select_obj
             string[] armstr = attRef.TextString.Trim().Split(';');// Список стандартов
             try
             {
-                
-                
+
+
                 foreach (string s in armstr)
                 {
                     string[] armstr1 = s.Split(':');
@@ -221,7 +246,8 @@ namespace Select_obj
 
         {
             if (float.TryParse(attRef.TextString.Trim().Replace(',', '.'), out float rezult))
-            {   if (rezult > 0)
+            {
+                if (rezult > 0)
                 {
                     return rezult;
                 }
@@ -236,7 +262,7 @@ namespace Select_obj
                 Messages.Message.MessageBoxAndExit($"\nВ блоке parameters неверно задан атрибут {attRef.Tag}. Необходимо указать числовое значение. \n\n Откорректируйте данные и перезапустите программу\n", "Атрибуты блока заданы неверно!");
                 return 0f;
             }
-            
+
 
         }
 
@@ -289,7 +315,7 @@ namespace Select_obj
 
         {
             if (Byte.TryParse(attRef.TextString.Trim(), out byte rezult))
-            {   
+            {
                 return rezult;
             }
             else
@@ -360,7 +386,7 @@ namespace Select_obj
             {
                 return thisone;
             }
-            foreach(KeyValuePair<string,Armatura> arm in other.ArmPozitionsList) // суммирование арматурных позиций
+            foreach (KeyValuePair<string, Armatura> arm in other.ArmPozitionsList) // суммирование арматурных позиций
             {
                 if (thisone.ArmPozitionsList.ContainsKey(arm.Key))
                 {

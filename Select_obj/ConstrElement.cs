@@ -90,6 +90,11 @@ namespace Select_obj
                 {
                     arm.PrintData(ed); 
                 }
+                ed.WriteMessage($"\n Каркасы:");
+                foreach (Karkas karkas in property.KarkasList.Values)
+                {
+                    karkas.PrintData(ed);
+                }
             }
 
         }
