@@ -11,25 +11,25 @@ namespace Select_obj
         private string marka;
         private string oboznachenie;
         private string naimenovanie;
-        private List<Armatura> karkasData= new List<Armatura>();
+        private List<Armatura> karkasData = new List<Armatura>();
         private uint gradeLevel;
         private uint massa;
 
     }
 
 
-    public KarkasData(KarkasData karkasData) 
-        { 
-            this.Marka = karkasData.Marka;
-            this.Oboznachenie = karkasData.Oboznachenie;
-            this.Naimenovanie = karkasData.Naimenovanie;
-            this.karkasData = karkasData.A
-        }
+    //public KarkasData(KarkasData karkasData)
+    //    {
+    //        this.Marka = karkasData.Marka;
+    //        this.Oboznachenie = karkasData.Oboznachenie;
+    //        this.Naimenovanie = karkasData.Naimenovanie;
+    //        this.karkasData = karkasData
+    //    }
 
         #region setters and getters
 
-        public string Marka 
-            { get { return this.marka; } set { this.marka = value; } }
+        public string Marka
+        { get { return this.marka; } set { this.marka = value; } }
         public string Oboznachenie
         { get { return this.oboznachenie; } set { this.oboznachenie = value; } }
 
@@ -47,3 +47,4 @@ namespace Select_obj
 
 
     }
+}
