@@ -33,7 +33,7 @@ namespace Select_obj
             }
             uint len_num = 0;
             string lenString = Convert.ToString(Regex.Match(str1, @"(\-|\(L=)\d+")).Trim(@" -L=".ToCharArray());
-            string marka = Convert.ToString(Regex.Match(str1, @"^[КСKC][\w]*\d{1,2}")).Trim(@" ,-\".ToCharArray());
+            string marka = Convert.ToString(Regex.Match(str1, @"[КСKC][\w]*\d{1,2}")).Trim(@" ,-\".ToCharArray());
             if (lenString != "" && UInt32.TryParse(lenString, out len_num))
             {
                 if (len_num != 0 && len_num < db.minLenPoz)
