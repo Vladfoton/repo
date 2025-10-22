@@ -113,7 +113,7 @@ namespace Select_obj
             }
 
             // Заполнение данными
-            FillTable(newTable, constrElement);
+            FillTable(newTable, constrElement, columnWidthList);
 
             // Точка вставки вводится пеользователем
             PromptPointResult ppr = ed.GetPoint($"\nУкажите точку вставки спецификации {constrElement.ConstrName} :");
@@ -129,7 +129,7 @@ namespace Select_obj
 
         }
 
-        private void FillTable(Table newTable, ConstrElement constrElement)
+        private void FillTable(Table newTable, ConstrElement constrElement, int[] columnWidthList)
         {
             int row = 2;
             bool isVedDet = false;
@@ -152,6 +152,11 @@ namespace Select_obj
                 foreach (Armatura arm in sortedArmValues)
                 {
                     if(arm.IsVedomostDetaley) isVedDet=true;
+                    if(arm.Marka.Length>7 && newTable.Columns[0].Width == columnWidthList[0])
+                    {
+                        newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
+                        newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
+                    }
                     newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");
                     newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
                     newTable.Cells[row, 1].TextString = arm.ArmType.Standart;

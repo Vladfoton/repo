@@ -64,13 +64,13 @@ namespace Select_obj
             return new Karkas(marka, db.projectCode, len_num,  count,  db.karkasList[marka], isMetrPogon);
         }
 
-        public Karkas(string marka, string standart, uint length, uint count, List<Armatura> armList, bool isMetrPogon)
+        public Karkas(string marka, string standart, uint length, uint count, KarkasData karkasData, bool isMetrPogon)
         {
             this.Marka = marka;
             this.Standart = standart;
             this.Length = length;
             this.Count = count;
-            this.ArmList = armList;
+            this.ArmList = karkasData.;
             this.Massa = 0; // Фиктивное присвоение для запуска settera
             this.IsMetrPogon = isMetrPogon;
             this.karkasGradeLevel = 0; // TODO Добавить функцию вычисления GradeLevel

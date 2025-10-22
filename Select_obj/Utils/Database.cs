@@ -16,7 +16,7 @@ namespace Select_obj.Utils
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
         public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
-        public Dictionary<string, List<Armatura>> karkasList = new Dictionary<string, List<Armatura>>(); // Список каркасов
+        public Dictionary<string, KarkasData> karkasList = new Dictionary<string, KarkasData>(); // Список каркасов
         public static string patternArmPoz = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВв]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
         public string projectCode= "10-2024-1-КЖ"; // TODO добавить получение данных из блока глобальных параметров
 
