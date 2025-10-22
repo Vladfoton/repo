@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace Select_obj
 {
@@ -25,7 +24,7 @@ namespace Select_obj
         public static Karkas Create(string stringData, AcadDatabase db)
         {
             string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternKarkasPoz));
-            bool isMetrPogon=false;
+            bool isMetrPogon = false;
             if (str1 == "")
             {
                 Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону позиции каркаса. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
@@ -39,7 +38,7 @@ namespace Select_obj
                 if (len_num != 0 && len_num < db.minLenPoz)
                 {
                     marka = marka + lenString;
-                    isMetrPogon= false;
+                    isMetrPogon = false;
                 }
                 else
                 {
@@ -61,7 +60,7 @@ namespace Select_obj
                 return null; // Если количество равно 0 то позиция не создается
             }
 
-            return new Karkas(marka, db.projectCode, len_num,  count,  db.karkasList[marka], isMetrPogon);
+            return new Karkas(marka, db.projectCode, len_num, count, db.karkasList[marka], isMetrPogon);
         }
 
         public Karkas(string marka, string standart, uint length, uint count, KarkasData karkasData, bool isMetrPogon)
@@ -70,7 +69,7 @@ namespace Select_obj
             this.Standart = standart;
             this.Length = length;
             this.Count = count;
-            this.ArmList = karkasData.;
+            this.ArmList = karkasData;
             this.Massa = 0; // Фиктивное присвоение для запуска settera
             this.IsMetrPogon = isMetrPogon;
             this.karkasGradeLevel = 0; // TODO Добавить функцию вычисления GradeLevel
@@ -94,14 +93,15 @@ namespace Select_obj
             set { this.length = value; }
         }
         public uint Count
-            { get { return this.count; }
+        {
+            get { return this.count; }
             set { this.count = value; }
         }
 
         public List<Armatura> ArmList
         {
             get { return this.armList; }
-            set { this.armList= value; }
+            set { this.armList = value; }
         }
 
         public float Massa
@@ -121,10 +121,10 @@ namespace Select_obj
         public bool IsMetrPogon
         {
             get { return this.isMetrPogon; }
-            set {this.isMetrPogon = value;}
+            set { this.isMetrPogon = value; }
         }
 
-# endregion setter and getters
+        #endregion setter and getters
 
 
 

@@ -3,11 +3,6 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Security.Policy;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
-using static Select_obj.ArmDetal;
 
 namespace Select_obj.Utils
 {
@@ -18,7 +13,7 @@ namespace Select_obj.Utils
         public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
         public Dictionary<string, KarkasData> karkasList = new Dictionary<string, KarkasData>(); // Список каркасов
         public static string patternArmPoz = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВв]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
-        public string projectCode= "10-2024-1-КЖ"; // TODO добавить получение данных из блока глобальных параметров
+        public string projectCode = "10-2024-1-КЖ"; // TODO добавить получение данных из блока глобальных параметров
 
         public static string patternKarkasPoz = @"^(\d[хx])?[КСKC]\W*\d{1,2}((\-|\(L=)\d+)?(.* ?шт\.\d*)?";
 
@@ -35,7 +30,7 @@ namespace Select_obj.Utils
 
             // Ведомость деталей
             Dictionary<string, List<string>> vedDetaleyString = Functions.Functions.SelectAllBlocksByPattern(acTrans, acDoc, acCurDb, ed, "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*"); //Ведомость деталей (Строки)
-            foreach(KeyValuePair<string, List<string>> vd in vedDetaleyString)
+            foreach (KeyValuePair<string, List<string>> vd in vedDetaleyString)
             {
                 ArmDetal armdet = ArmDetal.Create(vd.Key, vd.Value[0], this.armSortaments);
                 if (armdet != null)
@@ -47,6 +42,36 @@ namespace Select_obj.Utils
                 }
             }
             // end Ведомость деталей
+
+            // Список каркасов
+            List<BlockReference> listBlocksKarkas = Functions.Functions.SelectDataBlocksByName(acTrans, acDoc, acCurDb, ed, "Каркас");
+
+            foreach (BlockReference blockRef in listBlocksKarkas)
+            {
+
+                if (blockRef != null)
+                {
+                    Dictionary<string, string> blockAtrs = Functions.Functions.ReadBlockAtr(acTrans, blockRef);
+                    KarkasData karkas = KarkasData.Create(blockAtrs, this.armSortaments);
+                    if (karkas != null)
+                    {
+                        if (!this.karkasList.ContainsKey(blockAtrs["MARKA"]))
+                        {
+                            this.karkasList.Add(blockAtrs["MARKA"], karkas);
+                        }
+                        else
+                        {
+                            if (karkas != this.karkasList[blockAtrs["MARKA"]])
+                            {
+                                Messages.Message.MessageBoxNoExit($"Имеются несколько блоков с маркой каркаса {blockAtrs["Marka"]} с разными параметрами. Необходимо или удалить дубликаты или сделать блоки с идентичными данными", "Ошибка в блоках Каркас");
+                            }
+                        }
+
+                    }
+
+                }
+            }
+            // end Список каркасов
         }
 
 
@@ -159,7 +184,7 @@ namespace Select_obj.Utils
             ed.WriteMessage($"\n\nВедомость деталей :");
             foreach (KeyValuePair<string, ArmDetal> detal in this.vedDetaley)
             {
-                    ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
+                ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
             }
 
 

@@ -106,6 +106,69 @@ namespace Select_obj
             }
         }
 
+        public static Armatura Create(string stringData, Dictionary<string, Dictionary<byte, ArmType>> armSortaments)
+        {
+            // Функция создания арматурной позиции для KarkasData
+            isOK = true;
+            string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
+            if (str1 == "")
+            {
+                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                return null;
+            }
+            string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
+            uint count = RecognizeFunctions.GetCount(str1); // Распознавание количества с учетом префиксного множителя. Например для марка "2х10-2000, шаг 200, шт.10" количество будет 20
+            if (count == 0)
+
+            {
+                Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознано количество {count}.  Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
+                return null; // Если количество равно 0 то позиция не создается
+            }
+
+            uint len_num = 0;
+            byte diametr_num = 0;
+            if (marka != null && marka != "")
+            {
+                marka = marka.Remove(marka.Length - 1, 1);// Обрезка дефиса
+            }
+            string len = Convert.ToString(Regex.Match(str1, "[-=]\\d*")).Trim("-= ".ToCharArray()); // обрезка - или =
+
+                if (UInt32.TryParse(len, out len_num))
+                {
+                    diametr_num = RecognizeFunctions.ArmPozGetDiametr(marka);
+                    if (diametr_num != 0)
+                    {
+                        string sufix = RecognizeFunctions.ArmPozGetSufix(marka);
+                        if (sufix == null)
+                        {
+                            return null;
+                        }
+
+                        ArmType armType = RecognizeFunctions.GetArmType(stringData, sufix, diametr_num, armSortaments);
+                        if (armType == null)
+                        {
+                            return null;
+                        }
+
+
+                        return new Armatura(marka, armType, len_num, false, true, count);
+
+                    }
+                    else
+                    {
+                        return null; // Без диаметра невозможно создать позицию
+                    }
+
+                }
+                else
+                {
+                    Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознана длинна. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
+                    return null; // Если длинна не распозналась и эта позиция не из ведомости деталей то позиция не создается
+                }
+
+            
+        }
+
         public Armatura(string marka, ArmType armType, uint length, bool isVedomostDetaley, bool isMetrPogony, uint count)
         // Конструктор арматурной позиции из отдельных данных
         {
