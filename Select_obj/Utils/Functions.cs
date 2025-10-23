@@ -471,7 +471,10 @@ namespace Functions
                     break;
                 }
             }
-            string indexString = Convert.ToString(Regex.Match(marka,@"\d[-.\$]"));//TODO Дополнить выделение индекса
+
+            string indexString = new string(Convert.ToString(Regex.Match(marka, @"^[КСKC][\W*]?\d{1,2}")).Where(t => char.IsDigit(t)).ToArray());
+            gradeLevel += uint.Parse(indexString) * 10000u;
+
             if (marka.Contains('-'))
             {
                 int dashIndex = marka.IndexOf('-');
