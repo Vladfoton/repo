@@ -33,12 +33,12 @@ namespace Select_obj
             }
             uint len_num = 0;
             string lenString = Convert.ToString(Regex.Match(str1, @"(\-|\(L=)\d+")).Trim(@" -L=".ToCharArray());
-            string marka = Convert.ToString(Regex.Match(str1, @"[КСKC][\w]*\d{1,2}")).Trim(@" ,-\".ToCharArray());
+            string marka = Convert.ToString(Regex.Match(str1, @"[КСKC][\w]*\d{1,2}")).Trim(@" ,\".ToCharArray());
             if (lenString != "" && UInt32.TryParse(lenString, out len_num))
             {
                 if (len_num != 0 && len_num < db.minLenPoz)
                 {
-                    marka = marka + lenString;
+                    marka = marka + "-"+lenString;
                     isMetrPogon = false;
                 }
                 else
@@ -194,7 +194,7 @@ namespace Select_obj
 
         public void PrintData(Editor ed)
         {
-            ed.WriteMessage($"\n Марка: {this.Marka} Стандарт: {this.Standart} Длинна: {this.Length}   Количество {this.Count}  Масса {this.Massa} armGradeLevel : {this.karkasGradeLevel}");
+            ed.WriteMessage($"\n Марка: {this.Marka} Стандарт: {this.Standart} Длинна: {this.Length}   Количество {this.Count}  Масса {this.Massa} karkasGradeLevel : {this.karkasGradeLevel}");
 
         }
 
