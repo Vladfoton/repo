@@ -12,6 +12,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Functions
 {
@@ -472,8 +473,8 @@ namespace Functions
                 }
             }
 
-            string indexString = new string(Convert.ToString(Regex.Match(marka, @"^[КСKC][\W*]?\d{1,2}")).Where(t => char.IsDigit(t)).ToArray());
-            gradeLevel += uint.Parse(indexString) * 10000u;
+            string result = new string(marka.Where(t => char.IsDigit(t)).ToArray());
+            gradeLevel += uint.Parse(result) * 10000u;
 
             if (marka.Contains('-'))
             {
@@ -501,16 +502,19 @@ namespace Functions
             // TODO Добавить с учетом каркасов, закладных и материалов
             foreach (Property property in constrElement.PropertyList.Values)
             {
-                rowCount += property.ArmPozitionsList.Count;
+                if(property.ArmPozitionsList.Count>0)
+                    rowCount += property.ArmPozitionsList.Count+1;
+                if (property.KarkasList.Count > 0)
+                    rowCount += property.KarkasList.Count+1;
             }
 
             if (constrElement.PropertyList.Count == 1)
             {
-                return rowCount + 6;
+                return rowCount + 3;
             }
             else
             {
-                return rowCount + 5 + constrElement.PropertyList.Count * 2;
+                return rowCount + 3 + constrElement.PropertyList.Count * 2;
             }
 
         }

@@ -1,25 +1,17 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 //using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.Runtime;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Xml.Linq;
-using System.Runtime.CompilerServices;
 
 namespace Select_obj
 {
     public class TableSingleConstr
     {
 
-        public TableSingleConstr(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement) 
+        public TableSingleConstr(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement)
         {
             //Исходные данные для таблицы
             int numCol = 6;
@@ -28,7 +20,7 @@ namespace Select_obj
             int[] columnWidthList = new int[] { 15, 55, 65, 15, 15, 20 };
             int[] rowHeigthList = new int[] { 16, 16, 8 };
             string tableTitle = $"Спецификация {constrElement.ConstrName}";
-            string[] tableHeader = {"Поз.", "Обозначение", "Наименование", "Кол.", "Масса ед.,кг", "Приме- чание"};
+            string[] tableHeader = { "Поз.", "Обозначение", "Наименование", "Кол.", "Масса ед.,кг", "Приме- чание" };
             LineWeight lineWeigthThick = LineWeight.LineWeight050; // Толщина толстой линии
             LineWeight lineWeigthThin = LineWeight.LineWeight018;// Толщина тонкой линии
 
@@ -52,13 +44,13 @@ namespace Select_obj
             }
             for (int i = 0; i < newTable.Rows.Count; i++)
             {
-                if (i < rowHeigthList.Length-1)
+                if (i < rowHeigthList.Length - 1)
                 {
                     newTable.Rows[i].Height = rowHeigthList[i];
                 }
                 else
                 {
-                    newTable.Rows[i].Height = rowHeigthList[rowHeigthList.Length-1];
+                    newTable.Rows[i].Height = rowHeigthList[rowHeigthList.Length - 1];
                 }
             }
 
@@ -81,7 +73,7 @@ namespace Select_obj
                         newTable.Cells[row, col].Borders.Top.LineWeight = lineWeigthThick;
                         newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
                     }
-                    else if(row == newTable.Rows.Count - 2) // Предпоследняя строка
+                    else if (row == newTable.Rows.Count - 2) // Предпоследняя строка
                     {
                         newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
                     }
@@ -107,7 +99,7 @@ namespace Select_obj
             newTable.MergeCells(range);
 
             // Заполнение заголовка и шапки
-            newTable.Cells[0,0].TextString = tableTitle;
+            newTable.Cells[0, 0].TextString = tableTitle;
             for (int i = 0; i < tableHeader.Length; i++)
             {
                 newTable.Cells[1, i].TextString = tableHeader[i];
@@ -133,7 +125,7 @@ namespace Select_obj
         private void FillTable(Table newTable, ConstrElement constrElement, int[] columnWidthList)
         {
             int row = 2;
-            foreach (Property property in constrElement.PropertyList.Values)
+            foreach (Property property in constrElement.PropertyList.Values.OrderBy(n=>n.Level))
             {
 
                 if (constrElement.PropertyList.Count > 1)
@@ -147,7 +139,7 @@ namespace Select_obj
                     newTable.Cells[row, 2].TextString = @"{\L" + "Сборочные единицы" + @"\l}";
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
-                    //row = FillTableKarkas(newTable, columnWidthList, row, property);
+                    row = FillTableKarkas(newTable, columnWidthList, row, property);
                 }
 
                 if (property.ArmPozitionsList.Count > 0)
@@ -157,56 +149,93 @@ namespace Select_obj
                     row++;
                     row = FillTableArm(newTable, columnWidthList, row, property);
                 }
-
-
-
-
-
-
             }
-
         }
 
         private int FillTableArm(Table newTable, int[] columnWidthList, int row, Property property)
         {
             // Заполнение таблицы арматурными позициями
 
-                List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
-                sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
-                foreach (Armatura arm in sortedArmValues)
+            List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
+            sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
+            foreach (Armatura arm in sortedArmValues)
+            {
+                if (arm.IsVedomostDetaley) newTable.Cells[newTable.Rows.Count - 1, 0].TextString = " * - см. ведомость деталей";
+                if (arm.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
                 {
-                    if (arm.IsVedomostDetaley) newTable.Cells[newTable.Rows.Count - 1, 0].TextString = " * - см. ведомость деталей";
-                    if (arm.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
-                    {
-                        newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
-                        newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
-                    }
-                    newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley) ? "*" : "");
-                    newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
-                    newTable.Cells[row, 1].TextString = arm.ArmType.Standart;
-                    newTable.Cells[row, 1].Borders.Left.Margin = 0;
-
-                    if (arm.IsMetrPogony)
-                    {
-                        newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass}";
-                        newTable.Cells[row, 3].TextString = $"{Functions.Functions.RoundDigit(arm.Length / 1000.0f)}"; // Количество
-                        newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
-                        newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(arm.ArmType.Massa1m)}";
-                        newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
-                        newTable.Cells[row, 5].TextString = $"п.м.";
-                        newTable.Cells[row, 5].Alignment = CellAlignment.MiddleCenter;
-                    }
-                    else
-                    {
-                        newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass} L={arm.Length}";
-                        newTable.Cells[row, 3].TextString = $"{arm.Count}";// Количество
-                        newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
-                        newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(arm.Massa)}";
-                        newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
-
-                    }
-                    row++;
+                    newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
+                    newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
                 }
+                newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley) ? "*" : "");
+                newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
+                newTable.Cells[row, 1].TextString = arm.ArmType.Standart;
+                newTable.Cells[row, 1].Borders.Left.Margin = 0;
+
+                if (arm.IsMetrPogony)
+                {
+                    newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass}";
+                    newTable.Cells[row, 3].TextString = $"{Functions.Functions.RoundDigit(arm.Length / 1000.0f)}"; // Количество
+                    newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(arm.ArmType.Massa1m)}";
+                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 5].TextString = $"п.м.";
+                    newTable.Cells[row, 5].Alignment = CellAlignment.MiddleCenter;
+                }
+                else
+                {
+                    newTable.Cells[row, 2].TextString = $"%%c{arm.ArmType.Diametr} {arm.ArmType.Klass} L={arm.Length}";
+                    newTable.Cells[row, 3].TextString = $"{arm.Count}";// Количество
+                    newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(arm.Massa)}";
+                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+
+                }
+                row++;
+            }
+            //row++;  // можно включить что бы между разделами была пустая строка
+
+            return row;
+
+
+        }
+
+        private int FillTableKarkas(Table newTable, int[] columnWidthList, int row, Property property)
+        {
+            // Заполнение таблицы арматурными позициями
+
+            List<Karkas> sortedKarkasValues = new List<Karkas>(property.KarkasList.Values);
+            sortedKarkasValues.Sort((p1, p2) => p1.karkasGradeLevel.CompareTo(p2.karkasGradeLevel));
+            foreach (Karkas karkas in sortedKarkasValues)
+            {
+                if (karkas.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
+                {
+                    newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
+                    newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
+                }
+                newTable.Cells[row, 0].TextString = karkas.Marka;
+                newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
+                newTable.Cells[row, 1].TextString = karkas.KarkasData.Oboznachenie;
+                newTable.Cells[row, 1].Borders.Left.Margin = 0;
+                newTable.Cells[row, 2].TextString = karkas.KarkasData.Naimenovanie;
+                if (karkas.IsMetrPogon)
+                {
+
+                    newTable.Cells[row, 3].TextString = $"{Functions.Functions.RoundDigit(karkas.Length / 1000.0f)}"; // Количество
+                    newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(karkas.Massa)}";
+                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 5].TextString = $"п.м.";
+                    newTable.Cells[row, 5].Alignment = CellAlignment.MiddleCenter;
+                }
+                else
+                {
+                    newTable.Cells[row, 3].TextString = $"{karkas.Count}";// Количество
+                    newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
+                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(karkas.Massa)}";
+                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
+                }
+                row++;
+            }
             //row++;  // можно включить что бы между разделами была пустая строка
 
             return row;

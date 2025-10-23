@@ -17,7 +17,7 @@ namespace Select_obj
         private float massa;// Масса 1 ед каркаса
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
         private List<Armatura> armList = new List<Armatura>(); // Список арматурных позиций входищих в каркас
-
+        private KarkasData karkasData;
         public uint karkasGradeLevel; // Число для сортировки каркасов
 
 
@@ -71,6 +71,7 @@ namespace Select_obj
             this.Length = length;
             this.Count = count;
             this.ArmList = karkasData.ArmList;
+            this.KarkasData = karkasData;
             this.Massa = 0; // Фиктивное присвоение для запуска settera
             this.IsMetrPogon = isMetrPogon;
             this.karkasGradeLevel = karkasData.gradeLevel;
@@ -123,6 +124,12 @@ namespace Select_obj
         {
             get { return this.isMetrPogon; }
             set { this.isMetrPogon = value; }
+        }
+
+        public KarkasData KarkasData
+        {
+            get { return this.karkasData; }
+            set { this.karkasData = value; }    
         }
 
         #endregion setter and getters
