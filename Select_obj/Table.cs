@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Select_obj
 {
@@ -132,32 +133,57 @@ namespace Select_obj
         private void FillTable(Table newTable, ConstrElement constrElement, int[] columnWidthList)
         {
             int row = 2;
-            bool isVedDet = false;
             foreach (Property property in constrElement.PropertyList.Values)
             {
-                if(constrElement.PropertyList.Count>1)
+
+                if (constrElement.PropertyList.Count > 1)
                 {
                     newTable.Cells[row, 2].TextString = @"{\L" + property.Level + @"\l}";
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
                 }
-                if(property.ArmPozitionsList.Count>0)
+                if (property.KarkasList.Count > 0)
+                {
+                    newTable.Cells[row, 2].TextString = @"{\L" + "Сборочные единицы" + @"\l}";
+                    newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
+                    row++;
+                    //row = FillTableKarkas(newTable, columnWidthList, row, property);
+                }
+
+                if (property.ArmPozitionsList.Count > 0)
                 {
                     newTable.Cells[row, 2].TextString = @"{\L" + "Детали" + @"\l}";
                     newTable.Cells[row, 2].Alignment = CellAlignment.MiddleCenter;
                     row++;
+                    row = FillTableArm(newTable, columnWidthList, row, property);
                 }
+
+
+
+
+
+
+            }
+
+        }
+
+        private int FillTableArm(Table newTable, int[] columnWidthList, int row, Property property)
+        {
+            // Заполнение таблицы арматурными позициями
+
+
+
                 List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
                 sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
                 foreach (Armatura arm in sortedArmValues)
                 {
-                    if(arm.IsVedomostDetaley) isVedDet=true;
-                    if(arm.Marka.Length>7 && newTable.Columns[0].Width == columnWidthList[0])
+                    if (arm.IsVedomostDetaley) newTable.Cells[newTable.Rows.Count - 1, 0].TextString = " * - см. ведомость деталей";
+                    if (arm.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
                     {
                         newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
                         newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
                     }
-                    newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley)? "*": "");
+                    newTable.Cells[row, 0].TextString = arm.Marka + ((arm.IsVedomostDetaley) ? "*" : "");
                     newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
                     newTable.Cells[row, 1].TextString = arm.ArmType.Standart;
                     newTable.Cells[row, 1].Borders.Left.Margin = 0;
@@ -181,14 +207,12 @@ namespace Select_obj
                         newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
 
                     }
-                    row++;  
+                    row++;
                 }
-                //row++;
-            }
-            if(isVedDet)
-            {
-                newTable.Cells[newTable.Rows.Count-1, 0].TextString = " * - см. ведомость деталей";
-            }
+            //row++;
+
+            return row;
+
 
         }
     }

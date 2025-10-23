@@ -15,6 +15,7 @@ namespace Select_obj
         private List<Armatura> armList = new List<Armatura>();
         private uint gradeLevel;
         private uint massa;
+        private static string[] karkasGradeList = new string[] { "_", "КП", "Кп", "KП", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
 
         public static KarkasData Create(Dictionary<string, string> blockAtrList, Dictionary<string, Dictionary<byte, ArmType>> armSortament)
         {

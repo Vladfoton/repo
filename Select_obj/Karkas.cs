@@ -19,7 +19,7 @@ namespace Select_obj
         private List<Armatura> armList = new List<Armatura>(); // Список арматурных позиций входищих в каркас
 
         public uint karkasGradeLevel; // Число для сортировки каркасов
-        public static string[] karkasGradeList = new string[] { "_", "КП", "Кп", "KП", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
+
 
 
         public static Karkas Create(string stringData, AcadDatabase db)
