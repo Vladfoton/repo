@@ -73,7 +73,7 @@ namespace Select_obj
             this.ArmList = karkasData.ArmList;
             this.Massa = 0; // Фиктивное присвоение для запуска settera
             this.IsMetrPogon = isMetrPogon;
-            this.karkasGradeLevel = 0; // TODO Добавить функцию вычисления GradeLevel
+            this.karkasGradeLevel = karkasData.gradeLevel;
         }
 
         #region setter and getters

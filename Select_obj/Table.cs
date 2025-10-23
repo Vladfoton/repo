@@ -171,8 +171,6 @@ namespace Select_obj
         {
             // Заполнение таблицы арматурными позициями
 
-
-
                 List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
                 sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
                 foreach (Armatura arm in sortedArmValues)
@@ -209,7 +207,7 @@ namespace Select_obj
                     }
                     row++;
                 }
-            //row++;
+            //row++;  // можно включить что бы между разделами была пустая строка
 
             return row;
 

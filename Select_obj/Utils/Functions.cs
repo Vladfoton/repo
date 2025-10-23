@@ -215,8 +215,8 @@ namespace Functions
             List<string> pozitions = new List<string>();
             SelectionFilter filter = new SelectionFilter(new TypedValue[] { new TypedValue(0, typeObjects) });
             PromptSelectionResult psr = doc.Editor.SelectCrossingWindow(blockRef.Bounds.Value.MinPoint, blockRef.Bounds.Value.MaxPoint, filter); // null - означает без фильтрации
-            // Создаем новый набор выделенных объектов
-       
+                                                                                                                                                 // Создаем новый набор выделенных объектов
+
             if (psr.Status == PromptStatus.OK)
             {
                 SelectionSet ss1 = psr.Value; // Получаем набор выбранных объектов
@@ -321,7 +321,7 @@ namespace Functions
         }
 
 
-        public static Dictionary<string, List <string>> SelectAllBlocksByPattern(Transaction acTrans, Document doc, Database db, Editor ed, string pattern)
+        public static Dictionary<string, List<string>> SelectAllBlocksByPattern(Transaction acTrans, Document doc, Database db, Editor ed, string pattern)
 
         {
             //
@@ -335,15 +335,15 @@ namespace Functions
             //string pattern = "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*";
             //if (acBlkTbl.Has(blockName))
             //{
-                //ObjectId blockId = acBlkTbl[blockName];
+            //ObjectId blockId = acBlkTbl[blockName];
 
-                BlockTableRecord space = (BlockTableRecord)acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
-                // Найдите ссылки на этот блок в пространстве модели
-                //BlockTableSpace space = acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead) as BlockTableSpace;
-                foreach (ObjectId objId in space)
-                {
-                    using (Entity obj = (Entity)acTrans.GetObject(objId, OpenMode.ForRead))
-                        if (obj is BlockReference blockRef && Regex.IsMatch(blockRef.Name, pattern))
+            BlockTableRecord space = (BlockTableRecord)acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
+            // Найдите ссылки на этот блок в пространстве модели
+            //BlockTableSpace space = acTrans.GetObject(db.CurrentSpaceId, OpenMode.ForRead) as BlockTableSpace;
+            foreach (ObjectId objId in space)
+            {
+                using (Entity obj = (Entity)acTrans.GetObject(objId, OpenMode.ForRead))
+                    if (obj is BlockReference blockRef && Regex.IsMatch(blockRef.Name, pattern))
                     {
                         // Проверьте, есть ли у блока атрибуты
                         if (blockRef.AttributeCollection != null && blockRef.AttributeCollection.Count > 0)
@@ -354,10 +354,10 @@ namespace Functions
                             foreach (ObjectId attrId in blockRef.AttributeCollection)
                             {
                                 AttributeReference attribute = acTrans.GetObject(attrId, OpenMode.ForRead) as AttributeReference;
-                                if (attribute != null&& attribute.TextString != null && attribute.TextString!="")
+                                if (attribute != null && attribute.TextString != null && attribute.TextString != "")
                                 {
 
-                                    if (rezult.ContainsKey(blockRef.Name.Replace("-0","-")))// Преобразование  марки  из П10-01 в П10-1
+                                    if (rezult.ContainsKey(blockRef.Name.Replace("-0", "-")))// Преобразование  марки  из П10-01 в П10-1
                                     {
                                         rezult[blockRef.Name.Replace("-0", "-")].Add(attribute.TextString);
                                     }
@@ -374,7 +374,7 @@ namespace Functions
                             System.Windows.Forms.MessageBox.Show($"У блока '{blockRef.Name}' (ID: {blockRef.Id.Handle.ToString()}) нет атрибутов.");
                         }
                     }
-                }
+            }
             //}
             //else
             //{
@@ -392,11 +392,11 @@ namespace Functions
             string rezult = string.Empty;
             if (num > 9999.999)
             {
-                rezult= (Convert.ToString(Math.Round(num, 0)).Replace(".",",")); // округляем до целого числа
+                rezult = (Convert.ToString(Math.Round(num, 0)).Replace(".", ",")); // округляем до целого числа
             }
             else if (num > 999.999)
             {
-                rezult =  Convert.ToString(Math.Round(num, 1)).Replace(".", ","); // округляем до 1 знака после запятой
+                rezult = Convert.ToString(Math.Round(num, 1)).Replace(".", ","); // округляем до 1 знака после запятой
             }
             else if (num > 99.999)
             {
@@ -406,7 +406,7 @@ namespace Functions
             {
                 rezult = Convert.ToString(Math.Round(num, 3)).Replace(".", ","); // округляем до 3 знаков после запятой
             }
-            if(num <= 9999.999 && !rezult.Contains(',')) //Если после округления получилось целое число то добавить ",0"
+            if (num <= 9999.999 && !rezult.Contains(',')) //Если после округления получилось целое число то добавить ",0"
             {
                 rezult += ",0";
             }
@@ -433,6 +433,7 @@ namespace Functions
                 if (marka[0] == armGradeLevel[i])
                 {
                     gradeLevel += i * 1000000000u;// a - Форма стержня (Индекс в массиве armGradeLevel)
+                    break;
                 }
             }
             if (marka.Contains('-'))
@@ -453,6 +454,42 @@ namespace Functions
             return gradeLevel;
         }
 
+        public static uint KarkasGetGradeLevel(string marka, string[] konstrGradeLevel)
+        {   // Функция формирует число для сортировки арматурных позиций в спецификации.
+            //  aa.bb.cc
+            // aa - Вид каркаса (Индекс в массиве konstrGradeLevel)
+            // bbbb - Индекс в марке после .
+            // cссс - Индекс в марке после -
+
+            uint gradeLevel = 0;
+
+            for (uint i = 0; i < konstrGradeLevel.Length; i++)
+            {
+                if (marka.Contains(konstrGradeLevel[i]))
+                {
+                    gradeLevel += i * 1000000u;// a - Форма стержня (Индекс в массиве armGradeLevel)
+                    break;
+                }
+            }
+            string indexString = Convert.ToString(Regex.Match(marka,@"\d[-.\$]"));//TODO Дополнить выделение индекса
+            if (marka.Contains('-'))
+            {
+                int dashIndex = marka.IndexOf('-');
+                gradeLevel += uint.Parse(marka.Substring(dashIndex + 1));//  - Индекс
+            }
+
+            if (marka.Contains('.'))
+            {
+                int dashIndex = marka.IndexOf('.');
+                gradeLevel += 100u * uint.Parse(marka.Substring(dashIndex + 1));//  - Индекс
+            }
+            if (gradeLevel < 100000u) gradeLevel += 100000000u;
+            return gradeLevel;
+
+        }
+
+        
+
 
         public static int GetSpecRowCount(ConstrElement constrElement)
         {
@@ -466,7 +503,7 @@ namespace Functions
 
             if (constrElement.PropertyList.Count == 1)
             {
-                return rowCount +6;
+                return rowCount + 6;
             }
             else
             {
@@ -478,11 +515,11 @@ namespace Functions
         public static bool KarkasCompareLists(List<Armatura> list1, List<Armatura> list2)
         {
             //Сравнение списков арматуры для сравнения каркасов
-            if(list1.Count != list2.Count) return false;
-            for (int i = 0; i < list1.Count; i++) 
+            if (list1.Count != list2.Count) return false;
+            for (int i = 0; i < list1.Count; i++)
             {
-            if(list1[i] != list2[i]) return false;
-            if (list1[i].Count != list2[i].Count) return false;
+                if (list1[i] != list2[i]) return false;
+                if (list1[i].Count != list2[i].Count) return false;
                 if (list1[i].Length != list2[i].Length) return false;
             }
             return true;

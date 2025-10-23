@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -13,7 +14,7 @@ namespace Select_obj
         private string oboznachenie;
         private string naimenovanie;
         private List<Armatura> armList = new List<Armatura>();
-        private uint gradeLevel;
+        public uint gradeLevel;
         private uint massa;
         private static string[] karkasGradeList = new string[] { "_", "КП", "Кп", "KП", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
 
@@ -59,7 +60,9 @@ namespace Select_obj
             this.Oboznachenie = oboznachenie;
             this.Naimenovanie = naimenovanie;
             this.ArmList = armList;
+            this.gradeLevel = Functions.Functions.KarkasGetGradeLevel(marka,KarkasData.karkasGradeList);
         }
+
 
         #region setters and getters
 
