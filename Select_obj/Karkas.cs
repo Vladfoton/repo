@@ -10,17 +10,11 @@ namespace Select_obj
     {
         // Класс позиции каркаса или сетки (Элемент соостоящий из нескольких арматурных стержней)
 
-        private string marka; // Марка каркаса (например КП1)
-        private string standart; // Стандарт (например 10-24-1-КЖ.И-КП1
+
         private uint length; // Длинна для каркасов в п.м. Если поз штучная то length = 1000
         private uint count; // Количество  Если поз в пог метрах то count =1
-        private float massa;// Масса 1 ед каркаса
-
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
-        private List<Armatura> armList = new List<Armatura>(); // Список арматурных позиций входищих в каркас
         private KarkasData karkasData;
-        public uint karkasGradeLevel; // Число для сортировки каркасов
-
 
 
         public static Karkas Create(string stringData, AcadDatabase db)
@@ -62,39 +56,31 @@ namespace Select_obj
                 return null; // Если количество равно 0 то позиция не создается
             }
 
-            return new Karkas(marka, db.projectCode, len_num, count, db.karkasList[marka], isMetrPogon);
+            return new Karkas(db.karkasList[marka], len_num, count, isMetrPogon);
         }
 
-        public Karkas(string marka, string standart, uint length, uint count, KarkasData karkasData, bool isMetrPogon)
+        public Karkas(KarkasData karkasData, uint length, uint count, bool isMetrPogon)
         {
             this.KarkasData = karkasData;
             this.IsMetrPogon = isMetrPogon;
-            this.Length = length;
-            this.Count = count;
+            //this.Length = length;
+            //this.Count = count;
+            if (this.IsMetrPogon)  // Если позиция в погонных метрах то общая длина = длина * количество, а количество =1
+            {
+                this.Length = length * count;
+                this.Count = 1;
+            }
+            else// Если позиция штучная то длина = длина, а количество =count
+            {
+                this.Length = length;
+                this.Count = count;
+            }
 
-            //this.Marka = karkasData.Marka;
-            //this.Standart = karkasData.Oboznachenie;
-
-
-            //this.ArmList = karkasData.ArmList;
-
-            //this.Massa = 0; // Фиктивное присвоение для запуска settera
-
-            //this.karkasGradeLevel = karkasData.gradeLevel;
         }
 
         #region setter and getters
 
-        public string Marka
-        {
-            get { return this.marka; }
-            set { this.marka = value; }
-        }
-        public string Standart
-        {
-            get { return this.standart; }
-            set { this.standart = value; }
-        }
+
         public uint Length
         {
             get { return this.length; }
@@ -106,25 +92,6 @@ namespace Select_obj
             set { this.count = value; }
         }
 
-        public List<Armatura> ArmList
-        {
-            get { return this.armList; }
-            set { this.armList = value; }
-        }
-
-        public float Massa
-        {
-            get { return this.massa; }
-            set
-            {
-                float massa = 0f;
-                foreach (Armatura arm in this.armList)
-                {
-                    massa += arm.Massa * arm.Count;
-                }
-                this.massa = massa;
-            }
-        }
 
         public bool IsMetrPogon
         {
@@ -149,7 +116,7 @@ namespace Select_obj
                 return false;
             }
             Karkas other = (Karkas)obj;
-            return (this.marka == other.marka) && (this.standart == other.standart) && (this.isMetrPogon == other.isMetrPogon) && (this.massa == other.massa);
+            return (this.KarkasData == other.KarkasData) && (this.isMetrPogon == other.isMetrPogon);
         }
 
         public override int GetHashCode()
@@ -157,10 +124,8 @@ namespace Select_obj
             unchecked // Проверка переполнения
             {
                 int hash = 17;
-                hash = hash * 23 + this.marka.GetHashCode();
-                hash = hash * 23 + this.standart.GetHashCode();
                 hash = hash * 23 + this.isMetrPogon.GetHashCode();
-                hash = hash * 23 + this.massa.GetHashCode();
+                hash = hash * 23 + this.KarkasData.GetHashCode();
                 return hash;
             }
         }
@@ -207,7 +172,7 @@ namespace Select_obj
 
         public void PrintData(Editor ed)
         {
-            ed.WriteMessage($"\n Марка: {this.Marka} Стандарт: {this.Standart} Длинна: {this.Length}   Количество {this.Count}  Масса {this.Massa} karkasGradeLevel : {this.karkasGradeLevel}");
+            ed.WriteMessage($"\n Марка: {this.KarkasData.Marka} Стандарт: {this.KarkasData.Oboznachenie} Длинна: {this.Length}   Количество {this.Count}  Масса {this.KarkasData.Massa} karkasGradeLevel : {this.KarkasData.gradeLevel}");
 
         }
 

@@ -3,6 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Select_obj.Utils
 {
@@ -10,6 +11,13 @@ namespace Select_obj.Utils
     {
         // Сортамент арматуры вида ("г": (10: ArmType))  ("sufix":(Диаметр: ArmType))
         public Dictionary<string, Dictionary<byte, ArmType>> armSortaments = new Dictionary<string, Dictionary<byte, ArmType>>(); //сортамент арматуры 
+        public string armSufixs;
+        
+        // Сортамент металлопроката
+        public Dictionary<string, Dictionary<string,float>> steelSortament = new Dictionary<string, Dictionary<string, float>>();
+        public string triangleData = "У;Уголок L;ГОСТ 8509-93;(20х3,0.88);(25х3,1.12);(25х4,1.45);(30х3,1.36);(30х4,1.78);(35х4,2.09);(35х5,2.57);(40х3,1.84);(40х4,2.42);(40х5,2.97);(45х4,2.74);(45х5,3.38);(50х4,3.06);(50х5,3.77);(50х6,4.47);(60х5,4.57);(60х6,5.42);(60х8,7.09);(65х6,5.91);(65х8,7.73);(70х6,6.38);(70х7,7.38);(75х6,6.85);(75х8,8.99);(80х6,7.34);(80х8,9.63);(80х10,11.9);(90х7,9.61);(90х8,10.9);(90х9,12.2);(90х10,15.0);(100х8,12.2);(100х10,15.0);(100х12,17.8);(120х8,14.7);(120х10,18.2);(120х12,21.6);(125х8,15.3);(125х10,19.0);(125х12,22.6);(150х10,23.0);(150х12,27.3);(150х15,33.8);(180х15,40.9);(180х18,48.6);(200х16,48.5);(200х20,59.9);(200х24,71.1);(250х28,104.0);(250х35,128.0)";
+        string ShvellerData = "Ш;Швеллер [;ГОСТ 8240-97;(5П,4.84);(8П,7.05);(10П,10.9);(12П,13.3);(14П,15.6);(16П,18.1);(18П,16.3);(20П,18.4);(22П,21.0);(24П,24.0);(27П,27.7);(30П,31.8);(33П,36.5);(36П,53.4);(40П,48.3)";
+
         public Dictionary<string, ArmDetal> vedDetaley = new Dictionary<string, ArmDetal>();  //Ведомость деталей
         public Dictionary<string, KarkasData> karkasList = new Dictionary<string, KarkasData>(); // Список каркасов
         public static string patternArmPoz = @"^(\d[хx])?[ПГХРXP]?\d{1,2}[гBВв]?\s?(\-|\(L=)\d+(.*шт\.\d*)?"; // Шаблон строки арматурной позиции
@@ -27,6 +35,8 @@ namespace Select_obj.Utils
             // Сортамент
             Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
             this.armSortaments = CreateArmSortament(armStandartDict);
+            //this.armSufixs = armSortaments.Keys.ToList();
+            this.armSufixs = string.Join("", armSortaments.Keys.ToList());
             // end Сортамент
 
             // Ведомость деталей

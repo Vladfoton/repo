@@ -116,7 +116,10 @@ namespace Select_obj
                 hash = hash * 23 + this.Marka.GetHashCode();
                 hash = hash * 23 + this.Oboznachenie.GetHashCode();
                 hash = hash * 23 + this.Naimenovanie.GetHashCode();
-                hash = hash * 23 + this.ArmList.GetHashCode();
+                foreach(Armatura arm in this.ArmList)
+                    {
+                    hash =hash * 23 + arm.GetHashCode();
+                }
                 return hash;
             }
         }

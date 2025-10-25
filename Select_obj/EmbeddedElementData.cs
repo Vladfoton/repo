@@ -19,7 +19,8 @@ namespace Select_obj
         private List<StellPoz> stellPoz = new List<StellPoz>(); // список стальных элементов входящих в закладную
         private uint massa;  // масса 1ед закладной детали
 
-        private static string[] EmbeddedElementGradeList = new string[] { "_", "М", "M", "З", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
+        private static string[] EmbeddedElementGradeList = new string[] { "_", "М", "M", "З", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки закладных
         public uint gradeLevel;  // Индекс для сортировки в спецификации
     }
+
 }

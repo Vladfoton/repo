@@ -21,7 +21,7 @@ namespace Select_obj
         private uint length;
         private float massa;
         private bool isVedomostDetaley; // Если позиция в ведомости деталей то true 
-        private static bool isOK; // Служебная переменная контроля распознавания данных
+        //private static bool isOK; // Служебная переменная контроля распознавания данных
         private bool isMultiple;//// если true то количество умножается на коэффициет property.multipleData для нескольких слоев арматуры (например гнутые позиции не умножаются)
         //  а простые не гнутые стержни умножаются 
 

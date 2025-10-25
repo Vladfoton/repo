@@ -106,7 +106,7 @@ namespace Select_obj
                         }
                     }
                 }
-                else if (Regex.IsMatch(stringData, AcadDatabase.patternKarkasPoz)) // TEST
+                else if (Regex.IsMatch(stringData, AcadDatabase.patternKarkasPoz)) 
                 {
                     Karkas karkas = Karkas.Create(stringData, db);
                     if (karkas != null)
@@ -398,6 +398,19 @@ namespace Select_obj
                     thisone.ArmPozitionsList.Add(arm.Key, arm.Value);
                 }
             }
+            foreach (KeyValuePair<string, Karkas> karkas in other.karkasList) // суммирование каркасных позиций
+            {
+                if (thisone.karkasList.ContainsKey(karkas.Key))
+                {
+                    Karkas rezult = thisone.karkasList[karkas.Key] + karkas.Value;
+                    thisone.karkasList[karkas.Key] = rezult;
+                }
+                else
+                {
+                    thisone.karkasList.Add(karkas.Key, karkas.Value);
+                }
+            }
+
 
             //TODO Добавить  суммирование каркасов, закладных, материалов
             return thisone;

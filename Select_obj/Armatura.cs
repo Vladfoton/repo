@@ -27,12 +27,12 @@ namespace Select_obj
         private uint count; // Количество  Если поз в пог метрах то count =1
         public uint armGradeLevel;
         public static char[] armGradeList = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T' };// Порядок сортировки гнутых арматурных позиций
-        private static bool isOK; // Служебная переменная контроля распознавания данных
+        //private static bool isOK; // Служебная переменная контроля распознавания данных
 
 
         public static Armatura Create(string stringData, AcadDatabase db, byte armMultiple)
         {
-            isOK = true;
+            //isOK = true;
             string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
             if(str1 =="")
             {
@@ -109,7 +109,7 @@ namespace Select_obj
         public static Armatura Create(string stringData, Dictionary<string, Dictionary<byte, ArmType>> armSortaments)
         {
             // Функция создания арматурной позиции для KarkasData
-            isOK = true;
+            //isOK = true;
             string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
             if (str1 == "")
             {
