@@ -204,26 +204,26 @@ namespace Select_obj
             // Заполнение таблицы арматурными позициями
 
             List<Karkas> sortedKarkasValues = new List<Karkas>(property.KarkasList.Values);
-            sortedKarkasValues.Sort((p1, p2) => p1.karkasGradeLevel.CompareTo(p2.karkasGradeLevel));
+            sortedKarkasValues.Sort((p1, p2) => p1.KarkasData.gradeLevel.CompareTo(p2.KarkasData.gradeLevel));
             foreach (Karkas karkas in sortedKarkasValues)
             {
-                if (karkas.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
+                if (karkas.KarkasData.Marka.Length > 7 && newTable.Columns[0].Width == columnWidthList[0])
                 {
                     newTable.Columns[0].Width += 5;// Если Марка больше 7 символов то уширение графы Поз
                     newTable.Columns[2].Width -= 5;// и уменьшение графы наименование на 5мм
                 }
-                newTable.Cells[row, 0].TextString = karkas.Marka;
+                newTable.Cells[row, 0].TextString = karkas.KarkasData.Marka;
                 newTable.Cells[row, 0].Alignment = CellAlignment.MiddleCenter;
                 newTable.Cells[row, 1].TextString = karkas.KarkasData.Oboznachenie;
                 newTable.Cells[row, 1].Borders.Left.Margin = 0;
                 newTable.Cells[row, 2].TextString = karkas.KarkasData.Naimenovanie;
+                newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(karkas.KarkasData.Massa)}";
+                newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
                 if (karkas.IsMetrPogon)
                 {
 
                     newTable.Cells[row, 3].TextString = $"{Functions.Functions.RoundDigit(karkas.Length / 1000.0f)}"; // Количество
                     newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
-                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(karkas.Massa)}";
-                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
                     newTable.Cells[row, 5].TextString = $"п.м.";
                     newTable.Cells[row, 5].Alignment = CellAlignment.MiddleCenter;
                 }
@@ -231,8 +231,6 @@ namespace Select_obj
                 {
                     newTable.Cells[row, 3].TextString = $"{karkas.Count}";// Количество
                     newTable.Cells[row, 3].Alignment = CellAlignment.MiddleCenter;
-                    newTable.Cells[row, 4].TextString = $"{Functions.Functions.RoundDigit(karkas.Massa)}";
-                    newTable.Cells[row, 4].Alignment = CellAlignment.MiddleCenter;
                 }
                 row++;
             }

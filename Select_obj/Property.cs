@@ -111,13 +111,13 @@ namespace Select_obj
                     Karkas karkas = Karkas.Create(stringData, db);
                     if (karkas != null)
                     {
-                        if (this.karkasList.ContainsKey(karkas.Marka))
+                        if (this.karkasList.ContainsKey(karkas.KarkasData.Marka))
                         {
-                            this.karkasList[karkas.Marka] = this.karkasList[karkas.Marka] + karkas;
+                            this.karkasList[karkas.KarkasData.Marka] = this.karkasList[karkas.KarkasData.Marka] + karkas;
                         }
                         else
                         {
-                            this.karkasList.Add(karkas.Marka, karkas);
+                            this.karkasList.Add(karkas.KarkasData.Marka, karkas);
                         }
                     }
                 }

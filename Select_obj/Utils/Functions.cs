@@ -510,11 +510,11 @@ namespace Functions
 
             if (constrElement.PropertyList.Count == 1)
             {
-                return rowCount + 3;
+                return rowCount + 5;
             }
             else
             {
-                return rowCount + 3 + constrElement.PropertyList.Count * 2;
+                return rowCount + 5 + constrElement.PropertyList.Count;
             }
 
         }

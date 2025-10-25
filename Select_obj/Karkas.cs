@@ -15,6 +15,7 @@ namespace Select_obj
         private uint length; // Длинна для каркасов в п.м. Если поз штучная то length = 1000
         private uint count; // Количество  Если поз в пог метрах то count =1
         private float massa;// Масса 1 ед каркаса
+
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
         private List<Armatura> armList = new List<Armatura>(); // Список арматурных позиций входищих в каркас
         private KarkasData karkasData;
@@ -66,15 +67,20 @@ namespace Select_obj
 
         public Karkas(string marka, string standart, uint length, uint count, KarkasData karkasData, bool isMetrPogon)
         {
-            this.Marka = marka;
-            this.Standart = standart;
+            this.KarkasData = karkasData;
+            this.IsMetrPogon = isMetrPogon;
             this.Length = length;
             this.Count = count;
-            this.ArmList = karkasData.ArmList;
-            this.KarkasData = karkasData;
-            this.Massa = 0; // Фиктивное присвоение для запуска settera
-            this.IsMetrPogon = isMetrPogon;
-            this.karkasGradeLevel = karkasData.gradeLevel;
+
+            //this.Marka = karkasData.Marka;
+            //this.Standart = karkasData.Oboznachenie;
+
+
+            //this.ArmList = karkasData.ArmList;
+
+            //this.Massa = 0; // Фиктивное присвоение для запуска settera
+
+            //this.karkasGradeLevel = karkasData.gradeLevel;
         }
 
         #region setter and getters

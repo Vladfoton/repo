@@ -15,7 +15,7 @@ namespace Select_obj
         private string naimenovanie;
         private List<Armatura> armList = new List<Armatura>();
         public uint gradeLevel;
-        private uint massa;
+        private float massa;
         private static string[] karkasGradeList = new string[] { "_", "КП", "Кп", "KП", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки каркасов
 
         public static KarkasData Create(Dictionary<string, string> blockAtrList, Dictionary<string, Dictionary<byte, ArmType>> armSortament)
@@ -61,6 +61,7 @@ namespace Select_obj
             this.Naimenovanie = naimenovanie;
             this.ArmList = armList;
             this.gradeLevel = Functions.Functions.KarkasGetGradeLevel(marka,KarkasData.karkasGradeList);
+            this.Massa = 0; // Фиктивное присвоение для запуска settera
         }
 
 
@@ -80,6 +81,19 @@ namespace Select_obj
         public List<Armatura> ArmList
         { get { return this.armList; } set { this.armList = value; } }
 
+        public float Massa
+        {
+            get { return this.massa; }
+            set
+            {
+                float massa = 0f;
+                foreach (Armatura arm in this.armList)
+                {
+                    massa += arm.Massa * arm.Count;
+                }
+                this.massa = massa;
+            }
+        }
         #endregion setters and getters
 
         public override bool Equals(object obj)
