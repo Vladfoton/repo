@@ -16,7 +16,7 @@ namespace Select_obj
         private bool isAddToVRS; // если позицию нужно добавить в ВРС то true
 
         private List<Armatura> armList = new List<Armatura>(); // список арматурных позиций входящих в закладную
-        private List<StellPoz> stellPoz = new List<StellPoz>(); // список стальных элементов входящих в закладную
+        private List<StellPozData> stellPoz = new List<StellPozData>(); // список стальных элементов входящих в закладную
         private uint massa;  // масса 1ед закладной детали
 
         private static string[] EmbeddedElementGradeList = new string[] { "_", "М", "M", "З", "Kп", "КР", "Кр", "KP", "Kp", "С", "C" };// Порядок сортировки закладных
