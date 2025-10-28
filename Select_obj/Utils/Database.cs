@@ -190,67 +190,57 @@ namespace Select_obj.Utils
             foreach (string stellData in steelDataList)
             {
                 Dictionary<string, StellPozData> stellPoz = new Dictionary<string, StellPozData>();
-                string[] armDataList = stellData.Split(';'); // список данных
+                string[] stellDataList = stellData.Split(';'); // список данных
 
-                if (armDataList.Length > 3)
+                if (stellDataList.Length > 3)
                 {
-                    List<string> armDiametrsList = new List<string>(armDataList);
-                    string sufix = armDiametrsList[0]; // Суфикс
-                    string klass = armDiametrsList[1]; // Класс
-                    string standart = armDiametrsList[2]; // Стандарт
-                    if (klass == "")
+                    List<string> steelMarkList = new List<string>(stellDataList);
+                    string sufix = steelMarkList[0]; // Суфикс
+                    string steelName = steelMarkList[1]; // Наименование
+                    string standart = steelMarkList[2]; // Стандарт
+                    if (steelName == "")
                     {
 
-                        Messages.Message.MessageBoxNoExit($"В строке {stellData} не задан параметр Klass.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например A500С). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_арматуры\" заданы неверно!");
+                        Messages.Message.MessageBoxNoExit($"В строке {stellData} не задан параметр Наименование.\n Данный вид проката не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например Уголок L). Данный вид ghjabkz не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_стальных_элементов\" заданы неверно!");
                         continue; //Если класс или стандарт незаполнены то этот вид арматуры не добавляется
                     }
 
                     if (standart == "")
                     { //Если класс или стандарт незаполнены то этот вид арматуры не добавляется
-                        Messages.Message.MessageBoxNoExit($"В строке {stellData} не задан параметр Standart.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например ГОСТ 30240-2016). Данный вид арматуры не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_арматуры\" заданы неверно!");
+                        Messages.Message.MessageBoxNoExit($"В строке {stellData} не задан параметр Standart.\n Данный вид арматуры не будет добавлен в сортамент. \nНеобходимо указать непустую строку (например ГОСТ 30240-2016). Данный вид проката не буден добавлен в сортамент.", "Атрибуты блока \"Параметры_стальных_элементов\" заданы неверно!");
                         continue;
                     }
 
-                    armDiametrsList.RemoveRange(0, 3);
-                    foreach (string armDiametr in armDiametrsList)
+                    steelMarkList.RemoveRange(0, 3);
+                    foreach (string steelMark in steelMarkList)
                     {
-                        string[] armDiamMassa = armDiametr.Split(',');
-                        if (armDiamMassa.Length == 2)
+                        string[] steelMarkMassa = steelMark.Split(',');
+                        if (steelMarkMassa.Length == 2)
                         {
-                            string diametr = armDiamMassa[0].Trim(new char[] { '(', ')', ' ' });
-                            string massa = armDiamMassa[1].Trim(new char[] { '(', ')', ' ' });
-                            try
-                            {
-                                ArmType armtype = ArmType.Create(diametr, sufix, klass, standart, massa);
-                                if (armtype != null)
+                            string marka = steelMarkMassa[0].Trim(new char[] { '(', ')', ' ' });
+                            string massa = steelMarkMassa[1].Trim(new char[] { '(', ')', ' ' });
+
+                                StellPozData steelPoz1 = StellPozData.Create(marka, sufix, standart,steelName, massa);
+                                if (steelPoz1 != null)
                                 {
-                                    armDict.Add(byte.Parse(diametr), armtype);
+                                    stellPoz.Add(marka, steelPoz1);
                                 }
                                 else
                                 {
-                                    throw new Exception("\n\n Ошибка данных в блоке \"Параметры_арматуры\"");
-                                }
+                                Messages.Message.MessageBoxNoExit($"Неудалось создать профиль {marka} в сортаменте стальных конструкций. Неверные исходные данные", "Ошибка в блоке \"Параметры_стальных_элементов\" ");
+                                continue;
+                            }
 
-                            }
-                            catch
-                            {
-                                Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{stellData} \n\n Ошибка произошла  на следующих распознаных исходных данных: \n суфикс {sufix}, Класс {klass}, Стандарт {standart}, Диметр {diametr}, Масса {massa} \n\n Данный диаметр арматуры не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
-                            }
-                        }
-                        else
-                        {
-                            Messages.Message.MessageBoxNoExit($"Неудалось распознать данные в блоке \"Параметры_арматуры\" \n  В строке:{stellData} \n\n Ошибка произошла  на следующих распознаных исходных данных: \n суфикс {sufix}, Класс {klass}, Стандарт {standart}, группа (диаметр, масса): {armDiametr} \n\n Данный диаметр арматуры не распознан и не будет добавлен в базу данных", "Ошибка в блоке \"Параметры_арматуры\" ");
-                            continue;
-                        }
                     }
 
                     if (rezult.ContainsKey(sufix))
                     {
-                        rezult[sufix] = armDict;
+                            var combined_version_2 = rezult[sufix].Concat(stellPoz).ToDictionary(x => x.Key, x => x.Value);
+                            rezult[sufix] = stellPoz; ;
                     }
                     else
                     {
-                        rezult.Add(sufix, armDict);
+                        rezult.Add(sufix, stellPoz);
                     }
 
                 }
