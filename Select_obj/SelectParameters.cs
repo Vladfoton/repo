@@ -78,7 +78,7 @@ namespace Select_Parameters
                 }
 
 
-                //db.PrintData(ed); // Тестовая печать данных базы данных
+                db.PrintData(ed); // Тестовая печать данных базы данных
 
                 acTrans.Commit();
             }

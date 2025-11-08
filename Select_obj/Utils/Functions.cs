@@ -533,6 +533,20 @@ namespace Functions
 
         }
 
+        public static Dictionary<string, StellPozData>  ConcatSortament(Dictionary<string, StellPozData> dict1, Dictionary<string, StellPozData> dict2)
+        {
+            // Объединяет два словаря в один с игнорированием повторяющихся ключей (при повтореннии ключей останутся данные из словаря 1
+            foreach (var kvp in dict2)
+            {
+                if (!dict1.ContainsKey(kvp.Key)) // Проверяем на существование ключа
+                {
+                    dict1.Add(kvp.Key, kvp.Value);
+                }
+
+            }
+            return dict1;
+        }
+
 
 
 

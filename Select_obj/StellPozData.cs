@@ -9,6 +9,7 @@ namespace Select_obj
 {
     public class StellPozData
     {
+        //Данные погонной стальной позиции для сортамента
         private string marka;
         private string sufix;
         private string standart;
@@ -32,6 +33,11 @@ namespace Select_obj
 
         }
 
+        public StellPozData()
+        {
+
+        }
+
     public StellPozData(string marka, string sufix, string standart, string naimenovanie, float massa1pm)
         {
             this.Marka = marka;
@@ -51,7 +57,7 @@ namespace Select_obj
                 return false;
             }
             StellPozData other = (StellPozData)obj;
-            return (this.Marka == other.Marka) && (this.Sufix == other.Sufix) && (this.Standart == other.Standart) && (this.Naimenovanie == other.Naimenovanie) && (this.Massa1pm - other.Massa1pm <0.000001);
+            return (this.Marka == other.Marka) && (this.Sufix == other.Sufix) && (this.Standart == other.Standart) && (this.Naimenovanie == other.Naimenovanie) && (Math.Abs(this.Massa1pm - other.Massa1pm) <0.000001);
         }
 
         public override int GetHashCode()
@@ -95,7 +101,7 @@ namespace Select_obj
         public string Sufix
             { get { return this.sufix; } set { this.sufix = value; } }
         public string Standart
-            { get { return this.standart; } set { this.standart = value; }
+        { get { return this.standart; } set { this.standart = value; } }
         public string Naimenovanie
         { get { return this.naimenovanie;} set {  this.naimenovanie = value; } }
         public float Massa1pm
