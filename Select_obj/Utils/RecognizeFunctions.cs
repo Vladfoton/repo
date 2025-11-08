@@ -107,7 +107,7 @@ namespace Select_obj.Utils
             if (Regex.IsMatch(marka, pattern))
             {
                 string sufix = Convert.ToString(Regex.Match(marka, pattern)).Trim("ПГХРXP0123456789 -".ToCharArray());
-                if (sufix == "") 
+                if (sufix == "")
                 {
                     sufix = "_";
                 }
@@ -154,6 +154,39 @@ namespace Select_obj.Utils
 
 
         #endregion Recognize arm pozition
+
+        #region Recognize Steel pozition
+        public static ListPoz GetListThickness(string stringData, AcadDatabase db)
+        {
+            //Функция распознает толщину листа
+            string patern = @"[MМ]Л\d{1,3}[xх]\d*[xх]\d*"; // Шаблон для листа с размерами в марке вида МЛ4х1000х1000
+            string patern1 = @"[MМ]Л-\d{1,2}"; // Шаблон для листа с размерами указаных в закладных деталях
+            if (Regex.IsMatch(stringData, patern))
+            {
+                string[] thickness = (Regex.Match(stringData, patern).ToString().Trim(" MМЛ".ToCharArray())).Split("xх".ToCharArray());
+                if (float.TryParse(thickness[0].Trim(), out float thickness_num) && (UInt16.TryParse(thickness[1].Trim(), out UInt16 size1)) && (UInt16.TryParse(thickness[1].Trim(), out UInt16 size2)))
+                    {
+
+                    return new ListPoz();
+
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            else if(Regex.IsMatch(stringData, patern1)) // Если лист в закладных деталях
+            {
+                //TODO добавить добавление данных листа из закладных 
+            }
+            else
+            {
+                return null;
+            }
+
+        }
+
+
 
         #region Recognize overall
 

@@ -55,6 +55,7 @@
     <Compile Include="ArmType.cs" />
     <Compile Include="ArmDetal.cs" />
     <Compile Include="Armatura.cs" />
+    <Compile Include="ListPoz.cs" />
     <Compile Include="ListPozData.cs" />
     <Compile Include="StellPozData.cs" />
     <Compile Include="EmbeddedElementData.cs" />
