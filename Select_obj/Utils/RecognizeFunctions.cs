@@ -156,7 +156,7 @@ namespace Select_obj.Utils
         #endregion Recognize arm pozition
 
         #region Recognize Steel pozition
-        public static ListPoz GetListThickness(string stringData, AcadDatabase db)
+        public static ListPoz GetListSize(string stringData, AcadDatabase db)
         {
             //Функция распознает толщину листа
             string patern = @"[MМ]Л\d{1,3}[xх]\d*[xх]\d*"; // Шаблон для листа с размерами в марке вида МЛ4х1000х1000
@@ -175,7 +175,7 @@ namespace Select_obj.Utils
                     return null;
                 }
             }
-            else if(Regex.IsMatch(stringData, patern1)) // Если лист в закладных деталях
+            else if(Regex.IsMatch(stringData, patern1)) // Если марка листа лист в закладных деталях
             {
                 //TODO добавить добавление данных листа из закладных 
             }
