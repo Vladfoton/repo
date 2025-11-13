@@ -10,11 +10,11 @@ namespace Select_obj
     public class StellPozData
     {
         //Данные погонной стальной позиции для сортамента
-        private string marka;
-        private string sufix;
-        private string standart;
-        private string naimenovanie;
-        private float massa1pm;
+        protected string marka;
+        protected string sufix;
+        protected string standart;
+        protected string naimenovanie;
+        protected float massa1pm;
 
 
     public static StellPozData Create(string marka, string sufix, string standart, string  naimenovanie, string massa1pm)
