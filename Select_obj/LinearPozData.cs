@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Autodesk.AutoCAD.EditorInput;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
@@ -16,7 +17,8 @@ namespace Select_obj
         protected string material;  // Материал позиции Например  А500С, А240, С245, Ст3пс, и т.п.
         protected string materialStandart; // Стандарт на материал
         protected float massa; // масса 1м.п.
-        protected string specString; // Строка наименование в спецификации
+        public string specString; // Строка наименование в спецификации
+        protected string pozType; // Тип позиции Например "Арматура", "Металопрокат", "Прочее"
         
 
 
@@ -33,6 +35,11 @@ namespace Select_obj
             this.SpecString = "";// Виртуальное присвоение для запуска settera
 
 
+        }
+
+        public void PrintData(Editor ed)
+        {
+            ed.WriteMessage($"\nМарка: {this.Marka}, Стандарт: {this.Standart}, Наименование: {this.SpecString},  Масса . {this.Massa} Материал {this.Material} Стандарт на материал {this.MaterialStandart} Тип {this.pozType}");
         }
 
         #region Сравнения и операции
@@ -103,22 +110,25 @@ namespace Select_obj
         public float Massa
         { get { return this.massa; } private set { this.massa = value; } }
 
-        public string SpecString
+        public virtual string SpecString
         {
             get { return this.specString; }
-            protected set
+            set
             {
                 if (Char.IsDigit(this.Marka[0])) // Если первый символ марки число (т.е. это арматурная позиция)
                 {
                     this.specString = $"{this.Naimenovanie}{this.MarkaSpec} {this.Material}";
+                    this.pozType = "Арматура";
                 }
                 else if (this.Marka[0] == 'M' || this.Marka[0] == 'М')// Если первый символ марки М (т.е. это металлопрокат)
                 {
                     this.specString = $"{this.Naimenovanie}{this.MarkaSpec}/{this.Material}";
+                    this.pozType = "Металлопрокат линейный";
                 }
                 else // Прочее
                 {
                     this.specString = $"{this.Naimenovanie}{this.MarkaSpec}";
+                    this.pozType = "Прочее";
                 }
             }
         }

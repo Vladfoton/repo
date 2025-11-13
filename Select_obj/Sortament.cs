@@ -121,15 +121,13 @@ namespace Select_obj
             ed.WriteMessage($"\n\nЛинейные позиции:");
             foreach (LinearPozData linearPoz in this.linerSortament.Values)
             {
-                ed.WriteMessage($"\nМарка: {linearPoz.Marka}, Стандарт: {linearPoz.Standart}, Наименование: {linearPoz.SpecString},  Масса . {linearPoz.Massa} Материал {linearPoz.Material} Стандарт на материал {linearPoz.MaterialStandart}");
+                linearPoz.PrintData(ed);
             }
             ed.WriteMessage($"\n\nПластинчатые позиции:");
             foreach (ListPozData listPoz in this.listSortament.Values)
             {
-                ed.WriteMessage($"\nМарка: {listPoz.Marka}, Стандарт: {listPoz.Standart}, Наименование: {listPoz.SpecString},  Масса . {listPoz.Massa} Материал {listPoz.Material} Стандарт на материал {listPoz.MaterialStandart}");
+                listPoz.PrintData(ed); ;
             }
-        //Марка: 6г, Стандарт: ГОСТ30240 - 2016, Наименование: А2406г А240, Масса . 0.222 Материал А240 Стандарт на материал ГОСТ30240-2016
         }
-
     }
 }
