@@ -22,5 +22,19 @@ namespace Messages
                 throw new Exception("\n\nПрограмма завершена по инициативе пользователя");
             }
         }
+
+        public static bool MessageBoxNoExitReturn(string message, string title)
+        {
+            DialogResult result = MessageBox.Show(message + "\n\n Нажмите ОК для подтверждения изменений или Отмена для отказа от изменений", title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+            if (result == DialogResult.OK)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
     }
 }

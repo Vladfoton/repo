@@ -54,11 +54,13 @@ namespace Select_obj
                 {
                     if (this.linerSortament.ContainsKey(prefix + marka))
                     {
-                        this.linerSortament[prefix + marka] = new LinearPozData(prefix + marka, markaSpec, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
+                        bool rez = Messages.Message.MessageBoxNoExitReturn($"\nПри формировании сортамента обнаружены одинаковые марки {prefix + marka}. \nСтарые данные: Марка {linerSortament[prefix + marka].Marka} Стандарт {linerSortament[prefix + marka].Standart} Наименование {linerSortament[prefix + marka].Naimenovanie} Материал {linerSortament[prefix + marka].Material} Стандарт на материал {linerSortament[prefix + marka].MaterialStandart} Масса {linerSortament[prefix + marka].Massa}. \nНовые данные: Марка {prefix + marka} Стандарт {standart} Наименование {naimenovanie} Материал {material} Стандарт на материал {materialStandart} Масса {massa1pm}. \n Данные будут переопределены", "Переопределение данных сортамента!");
+                        if (rez)
+                            this.linerSortament[prefix + marka] = new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
                     }
                     else
                     {
-                        this.linerSortament.Add(prefix + marka, new LinearPozData(prefix + marka, markaSpec, standart, naimenovanie, material, materialStandart, massa1pm));
+                        this.linerSortament.Add(prefix + marka, new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm));
                     }
                 }
                 else
@@ -84,13 +86,15 @@ namespace Select_obj
                 string marka = elemData[0].Trim("() ".ToCharArray());
                 if (float.TryParse(elemData[1].Trim("() ".ToCharArray()), out float massa1pm))
                 {
-                    if (this.linerSortament.ContainsKey(prefix + marka))
+                    if (this.listSortament.ContainsKey(prefix + marka))
                     {
-                        this.linerSortament[prefix + marka] = new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
+                        bool rez = Messages.Message.MessageBoxNoExitReturn($"\nПри формировании сортамента обнаружены одинаковые марки {prefix + marka}. \nСтарые данные: Марка {listSortament[prefix + marka].Marka} Стандарт {listSortament[prefix + marka].Standart} Наименование {listSortament[prefix + marka].Naimenovanie} Материал {listSortament[prefix + marka].Material} Стандарт на материал {listSortament[prefix + marka].MaterialStandart} Масса {listSortament[prefix + marka].Massa}. \nНовые данные: Марка {prefix + marka} Стандарт {standart} Наименование {naimenovanie} Материал {material} Стандарт на материал {materialStandart} Масса {massa1pm}. \n Данные будут переопределены", "Переопределение данных сортамента!");
+                        if(rez)
+                            this.listSortament[prefix + marka] = new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
                     }
                     else
                     {
-                        this.linerSortament.Add(prefix + marka, new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm));
+                        this.listSortament.Add(prefix + marka, new ListPozData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm));
                     }
                 }
                 else
@@ -100,6 +104,8 @@ namespace Select_obj
                 }
             }
         }
+
+
 
 
 
