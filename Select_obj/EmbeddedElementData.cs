@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Select_obj
 {
-    internal class EmbeddedElementData
+    public class EmbeddedElementData
     {
         private string marka; // Марка закладной Напиример МН1
         private string oboznachenie; // ссылка где закладная разработана Например Серия 1.400.15, вып.1,  10-24-КЖ.И-МН1,  лист 10, и.т.п.

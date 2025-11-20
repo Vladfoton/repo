@@ -216,5 +216,90 @@ namespace Select_obj.Utils
 
         #endregion Recognize overall
 
+        public static string GetMarka(string str)
+        {
+
+            if (!str.Contains("\\P")) str += "\\P";
+            string patern = @"^(\d{1,2}[xх])?([\S ]*)(\\P|,)";
+            string markaLen = string.Empty;
+
+            if (Regex.Match(str, patern).Length == 3)
+            {
+                markaLen = Regex.Match(str, patern).Groups[3].Value;
+            }
+            else
+            {
+                markaLen = Regex.Match(str, patern).Groups[2].Value;
+            }
+            if (markaLen != "")
+            {
+                if (markaLen.Contains('-'))
+                {
+                    string marka = markaLen.Split('-')[0].Trim();
+                    string len = markaLen.Split('-')[1].Trim();
+                    if (uint.TryParse(len, out uint rezult))
+                    {
+                        if (rezult < AcadDatabase.minLenPoz)
+                        {
+                            marka += "-" + rezult.ToString();
+                        }
+
+                    }
+                    return marka;
+                }
+                else
+                {
+                    string marka = markaLen.Split(',')[0].Trim();
+                    return marka;
+                }
+
+
+            }
+            else
+            {
+                return string.Empty;
+            }
+
+        }
+
+        public static uint GetLength(string str)
+        {
+            string len;
+            string patern = @"(-|=)(\d*)";
+            len = Regex.Match(str, patern).Groups[2].Value;
+            if (uint.TryParse(len, out uint rezult))
+            {
+                if (rezult < AcadDatabase.minLenPoz)
+                {
+                    return 0;
+                }
+                else
+                {
+                    return rezult;
+                }
+            }
+            else
+            {
+                return 0;
+            }
+        }
+
+        public static LinearPoz RecognizeString(string str, AcadDatabase db)
+        {
+            string marka = GetMarka(str);
+            uint length = GetLength(str);
+            uint count = GetCount(str);
+            if (db.vedDetaleyList.ContainsKey(marka))
+            {
+                return new LinearPoz(marka, db.vedDetaleyList[marka], length, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
+            }
+            else 
+            {
+
+            }
+
+
+        }
+
     }
 }

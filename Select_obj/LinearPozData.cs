@@ -18,7 +18,7 @@ namespace Select_obj
         protected string materialStandart; // Стандарт на материал
         protected float massa; // масса 1м.п.
         public string specString; // Строка наименование в спецификации
-        protected string pozType; // Тип позиции Например "Арматура", "Металопрокат", "Прочее"
+        public string pozType; // Тип позиции Например "Арматура", "Металопрокат", "Прочее"
         
 
 
