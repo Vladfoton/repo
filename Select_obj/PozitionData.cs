@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Select_obj
 {
-    public class LinearPozData
+    public class PozitionData
     {
         protected string marka; // Марка типоразмера на выноске Например 10, 12г, МЛ10, МШ12, МУ75х6, и.т.п.
         protected string markaSpec; // Марка типоразмера в спецификации Например 10, L75x6, [10, I24, и т.п.
@@ -22,7 +22,7 @@ namespace Select_obj
         
 
 
-        public LinearPozData(string marka, string markaSpec, string standart, string naimenovanie, string material, string materialStandart, float massa)
+        public PozitionData(string marka, string markaSpec, string standart, string naimenovanie, string material, string materialStandart, float massa)
         {
             // Конструктор
             this.Marka = marka;
@@ -33,7 +33,6 @@ namespace Select_obj
             this.MaterialStandart = materialStandart;
             this.Massa = massa;
             this.SpecString = "";// Виртуальное присвоение для запуска settera
-
 
         }
 
@@ -50,7 +49,7 @@ namespace Select_obj
             {
                 return false;
             }
-            LinearPozData other = (LinearPozData)obj;
+            PozitionData other = (PozitionData)obj;
             return (this.Marka == other.Marka) && (this.MarkaSpec == other.MarkaSpec) && (this.Standart == other.Standart) && (this.Naimenovanie == other.Naimenovanie) && (this.Material == other.Material) && (this.MaterialStandart == other.MaterialStandart) && (Math.Abs(this.Massa - other.Massa) < 0.000001);
         }
 
@@ -70,7 +69,7 @@ namespace Select_obj
             }
         }
 
-        public static bool operator ==(LinearPozData left, LinearPozData right)
+        public static bool operator ==(PozitionData left, PozitionData right)
         {
             // Обработка null
             if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
@@ -85,7 +84,7 @@ namespace Select_obj
             return left.Equals(right);
         }
 
-        public static bool operator !=(LinearPozData left, LinearPozData right)
+        public static bool operator !=(PozitionData left, PozitionData right)
         {
             return !(left == right);
         }
@@ -123,7 +122,15 @@ namespace Select_obj
                 else if (this.Marka[0] == 'M' || this.Marka[0] == 'М')// Если первый символ марки М (т.е. это металлопрокат)
                 {
                     this.specString = $"{this.Naimenovanie}{this.MarkaSpec}/{this.Material}";
-                    this.pozType = "Металлопрокат линейный";
+                    if (this.Marka[1] == 'Л')
+                    {
+
+                        this.pozType = "Металлопрокат листовой";
+                    }
+                    else
+                    {
+                        this.pozType = "Металлопрокат линейный";
+                    }
                 }
                 else // Прочее
                 {

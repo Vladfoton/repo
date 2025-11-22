@@ -66,7 +66,7 @@ namespace Select_obj
                 //TODO Заменить на функции Recognize
                 if (UInt32.TryParse(len, out len_num))
                 {
-                    if (len_num < db.minLenPoz)
+                    if (len_num < AcadDatabase.minLenPoz)
                     {
                         Messages.Message.MessageBoxNoExit($"В строке {stringData} распознана марка {marka}-{len}.\n Данная марка может быть арматурной деталью, но в ведомости деталей эта марка отсутствует.\n Возможно необходимо добавить позицию в ведомость деталей.\nДанная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
                         return null; // Если длинна меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается

@@ -283,23 +283,51 @@ namespace Select_obj.Utils
                 return 0;
             }
         }
-
-        public static LinearPoz RecognizeString(string str, AcadDatabase db)
-        {
-            string marka = GetMarka(str);
-            uint length = GetLength(str);
-            uint count = GetCount(str);
-            if (db.vedDetaleyList.ContainsKey(marka))
+        public static uint[] GetSize(string str)
+        {// Возвращает массив размера позиции. Если в массиве один элемент то это длинна а если 2 то размеры пластины
+            uint len = GetLength(str);
+            if (len != 0)
             {
-                return new LinearPoz(marka, db.vedDetaleyList[marka], length, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
+                return new uint[] { len };
             }
-            else 
+            else
             {
 
+                string paternlist = @"(МЛ\d*)([xх](\d*)[xх](\d*))?";
+                if (Regex.IsMatch(str, paternlist))
+                {
+                    if (Regex.Match(str, paternlist).Length > 4)
+                    {
+                        string size1 = Regex.Match(str, paternlist).Groups[3].Value;
+                        string size2 = Regex.Match(str, paternlist).Groups[4].Value;
+                        if (uint.TryParse(size1.Trim(), out uint rezult1) && uint.TryParse(size2.Trim(), out uint rezult2))
+                        {
+                            return new uint[] { rezult1, rezult2 };
+                        }
+                    }
+
+                }
+                return null;
             }
-
-
         }
+
+
+        //public static Pozition RecognizeString(string str, AcadDatabase db)
+        //{
+        //    string marka = GetMarka(str);
+        //    uint[] size = GetSize(str);
+        //    uint count = GetCount(str);
+        //    if (db.vedDetaleyList.ContainsKey(marka))
+        //    {
+        //        return new Pozition(marka, db.vedDetaleyList[marka], size, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
+        //    }
+        //    else 
+        //    {
+
+        //    }
+
+
+        //}
 
     }
 }

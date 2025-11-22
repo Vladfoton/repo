@@ -31,7 +31,7 @@ namespace Select_obj
             string marka = Convert.ToString(Regex.Match(str1, @"[КСKC][\w]*\d{1,2}")).Trim(@" ,\".ToCharArray());
             if (lenString != "" && UInt32.TryParse(lenString, out len_num))
             {
-                if (len_num != 0 && len_num < db.minLenPoz)
+                if (len_num != 0 && len_num < AcadDatabase.minLenPoz)
                 {
                     marka = marka + "-"+lenString;
                     isMetrPogon = false;
