@@ -10,7 +10,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 namespace Select_obj.Utils
 {
     public class Detal
-    {
+    {// Данные для элемета ведомости деталей
         private const string pattern = @"^[ПГХРXP]";// Шаблон для префиксов позиций которые добавляются в ведомость деталей
         private string marka; // Марка детали Например П10-1, МУ75х6-1
         private PozitionData pozData;
@@ -21,8 +21,13 @@ namespace Select_obj.Utils
         //  а простые не гнутые стержни умножаются 
 
 
-        public Detal(string marka, PozitionData pozData, uint[] size, bool isVedomostDetaley, bool isMultiple)
+        public static Detal Create(string marka, PozitionData pozData, uint[] size)
         {
+
+        }
+
+        public Detal(string marka, PozitionData pozData, uint[] size)
+        {   // Отдельная штучная позиция. Например П10-1, МД10-1, МЛ4х100х120
             this.Marka = marka;
             this.PozData = pozData;
             this.Size = size;
@@ -42,7 +47,12 @@ namespace Select_obj.Utils
         { get { return this.massa; } set { this.massa = value; } }
 
         public PozitionData PozData
-        {  get { return this.pozData;} set { this.pozData = value; } }
+        {  get { return this.pozData;} 
+            set 
+            { 
+                this.pozData = value; 
+            } 
+        }
         public bool IsVedomostDetaley
         {
             get { return this.isVedomostDetaley; }

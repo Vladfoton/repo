@@ -12,7 +12,7 @@ namespace Select_obj
 {
     public class Sortament
     {
-        private Dictionary<string, PozitionData> linerSortament = new Dictionary<string, PozitionData>();
+        private Dictionary<string, PozitionData> sortament = new Dictionary<string, PozitionData>();
 
         public Sortament()
             {
@@ -21,7 +21,7 @@ namespace Select_obj
 
         public PozitionData GetData(string marka)
         {
-            if(this.LinerSortament.ContainsKey(marka)) return linerSortament[marka];
+            if(this.LinerSortament.ContainsKey(marka)) return sortament[marka];
             else return null;
         }
 
@@ -57,15 +57,15 @@ namespace Select_obj
                 }
                 if (float.TryParse(elemData[1].Trim("() ".ToCharArray()), out float massa1pm))
                 {
-                    if (this.linerSortament.ContainsKey(prefix + marka))
+                    if (this.sortament.ContainsKey(prefix + marka))
                     {
-                        bool rez = Messages.Message.MessageBoxNoExitReturn($"\nПри формировании сортамента обнаружены одинаковые марки {prefix + marka}. \nСтарые данные: Марка {linerSortament[prefix + marka].Marka} Стандарт {linerSortament[prefix + marka].Standart} Наименование {linerSortament[prefix + marka].Naimenovanie} Материал {linerSortament[prefix + marka].Material} Стандарт на материал {linerSortament[prefix + marka].MaterialStandart} Масса {linerSortament[prefix + marka].Massa}. \nНовые данные: Марка {prefix + marka} Стандарт {standart} Наименование {naimenovanie} Материал {material} Стандарт на материал {materialStandart} Масса {massa1pm}. \n Данные будут переопределены", "Переопределение данных сортамента!");
+                        bool rez = Messages.Message.MessageBoxNoExitReturn($"\nПри формировании сортамента обнаружены одинаковые марки {prefix + marka}. \nСтарые данные: Марка {sortament[prefix + marka].Marka} Стандарт {sortament[prefix + marka].Standart} Наименование {sortament[prefix + marka].Naimenovanie} Материал {sortament[prefix + marka].Material} Стандарт на материал {sortament[prefix + marka].MaterialStandart} Масса {sortament[prefix + marka].Massa}. \nНовые данные: Марка {prefix + marka} Стандарт {standart} Наименование {naimenovanie} Материал {material} Стандарт на материал {materialStandart} Масса {massa1pm}. \n Данные будут переопределены", "Переопределение данных сортамента!");
                         if (rez)
-                            this.linerSortament[prefix + marka] = new PozitionData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
+                            this.sortament[prefix + marka] = new PozitionData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm); // Переопределение данных
                     }
                     else
                     {
-                        this.linerSortament.Add(prefix + marka, new PozitionData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm));
+                        this.sortament.Add(prefix + marka, new PozitionData(prefix + marka, marka, standart, naimenovanie, material, materialStandart, massa1pm));
                     }
                 }
                 else
@@ -85,8 +85,8 @@ namespace Select_obj
 
         public Dictionary<string, PozitionData> LinerSortament
         {
-            get { return this.linerSortament; }
-            set { this.linerSortament = value; }
+            get { return this.sortament; }
+            set { this.sortament = value; }
         }
 
 
@@ -94,7 +94,7 @@ namespace Select_obj
         {
             ed.WriteMessage($"\n\nДанные сортамента :");
             //sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
-            List<PozitionData> values = new List<PozitionData>(this.linerSortament.Values);
+            List<PozitionData> values = new List<PozitionData>(this.sortament.Values);
             values.Sort((p1, p2) => p1.pozType.CompareTo(p2.pozType));
             string currentPozType = values[0].pozType;
             ed.WriteMessage($"\n{currentPozType}");

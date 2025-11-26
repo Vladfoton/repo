@@ -74,6 +74,7 @@ namespace Select_obj
 
 
 
+
         #region Setters and Getters
 
         public string Marka

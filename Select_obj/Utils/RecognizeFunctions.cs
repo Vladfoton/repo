@@ -311,23 +311,35 @@ namespace Select_obj.Utils
             }
         }
 
-
-        //public static Pozition RecognizeString(string str, AcadDatabase db)
-        //{
-        //    string marka = GetMarka(str);
-        //    uint[] size = GetSize(str);
-        //    uint count = GetCount(str);
-        //    if (db.vedDetaleyList.ContainsKey(marka))
-        //    {
-        //        return new Pozition(marka, db.vedDetaleyList[marka], size, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
-        //    }
-        //    else 
-        //    {
-
-        //    }
+        public static string GetMarkaOfPozitionData(string str)
+        {// Функция возвращает марку PozitionData  из марки элемента например из строки П10г-1 возвращает 10г,  МУ75х6-1000 => МУ75х6
+            string linearPozPatern = "[ПГХРXP]?(\\d{1,2}[гBВв]?)[( -]";
+            string listPozpatern = "";
+            if (Regex.IsMatch(str, linearPozPatern))
+            {
+                return Regex.Match(str, linearPozPatern).Groups[1].Value;
+            }
 
 
-        //}
+        }
 
-    }
+
+        public static Pozition RecognizeString(string str, AcadDatabase db)
+        {
+            string marka = GetMarka(str);
+            uint[] size = GetSize(str);
+            uint count = GetCount(str);
+            if (db.vedDetaleyList.ContainsKey(marka))
+            {
+                return new Pozition(marka, db.vedDetaleyList[marka], size, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
+            }
+            else
+            {
+
+            }
+
+
+            //}
+
+        }
 }

@@ -66,16 +66,6 @@ namespace Select_obj.Utils
 
             sortament.PrintData(ed); // TEST Тестовая печать данных
 
-            // Сортамент арматуры
-            Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
-            this.armSortaments = CreateArmSortament(armStandartDict);
-            //this.armSufixs = armSortaments.Keys.ToList();
-            this.armSufixs = string.Join("", armSortaments.Keys.ToList());
-            // end Сортамент арматуры
-
-            // Сортамент металопроката
-
-            this.steelSortament = CreateSteelSortament(new List<string>() { triangleData , trianleData1, shvellerData , dvutavrData });
 
 
             // Ведомость деталей
@@ -92,6 +82,20 @@ namespace Select_obj.Utils
                 }
             }
             // end Ведомость деталей
+
+            // Сортамент арматуры
+            Dictionary<string, string> armStandartDict = Functions.Functions.SelectDataBlocks(acTrans, acDoc, acCurDb, ed, "Параметры_арматуры"); // Словарь значений атрибутов блока "Параметры_арматуры". Словарь вида {Имя атрибута: Значение атрибута}
+            this.armSortaments = CreateArmSortament(armStandartDict);
+            //this.armSufixs = armSortaments.Keys.ToList();
+            this.armSufixs = string.Join("", armSortaments.Keys.ToList());
+            // end Сортамент арматуры
+
+            // Сортамент металопроката
+
+            this.steelSortament = CreateSteelSortament(new List<string>() { triangleData , trianleData1, shvellerData , dvutavrData });
+
+
+
 
             // Список каркасов
             List<BlockReference> listBlocksKarkas = Functions.Functions.SelectDataBlocksByName(acTrans, acDoc, acCurDb, ed, "Каркас");
