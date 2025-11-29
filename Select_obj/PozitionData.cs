@@ -1,4 +1,5 @@
 ﻿using Autodesk.AutoCAD.EditorInput;
+using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
@@ -19,6 +20,7 @@ namespace Select_obj
         protected float massa; // масса 1м.п.
         public string specString; // Строка наименование в спецификации
         public string pozType; // Тип позиции Например "Арматура", "Металопрокат", "Прочее"
+        public byte sizeDimention; // для линейных объектов ==1 для листовых 2 для объемных 3
         
 
 
@@ -118,6 +120,7 @@ namespace Select_obj
                 {
                     this.specString = $"{this.Naimenovanie}{this.MarkaSpec} {this.Material}";
                     this.pozType = "Арматура";
+                    this.sizeDimention = 1;
                 }
                 else if (this.Marka[0] == 'M' || this.Marka[0] == 'М')// Если первый символ марки М (т.е. это металлопрокат)
                 {
@@ -126,10 +129,12 @@ namespace Select_obj
                     {
 
                         this.pozType = "Металлопрокат листовой";
+                        this.sizeDimention = 2;
                     }
                     else
                     {
                         this.pozType = "Металлопрокат линейный";
+                        this.sizeDimention = 1;
                     }
                 }
                 else // Прочее

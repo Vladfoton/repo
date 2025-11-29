@@ -10,8 +10,8 @@ namespace Select_obj.Utils
     public class AcadDatabase
     {
         public Sortament sortament = new Sortament();
+        public VedDetaley vedDetaleyList = new VedDetaley();
         public  static short minLenPoz = 50;  //Минимальная длина линейной позиции (Меньше этой длинны будет считаться подмаркой.
-        public Dictionary<string, PozitionData> vedDetaleyList = new Dictionary<string, PozitionData>();  //Список деталей
         public Dictionary<string, EmbeddedElementData> embededElementsList = new Dictionary<string, EmbeddedElementData>(); // Список каркасов или закладных деталей
 
         // Данные для сортамента
@@ -64,7 +64,7 @@ namespace Select_obj.Utils
             }
             // TODO Добавить добавление позиций в сортамент из чертежа
 
-            sortament.PrintData(ed); // TEST Тестовая печать данных
+            this.sortament.PrintData(ed); // TEST Тестовая печать данных
 
 
 
@@ -72,15 +72,25 @@ namespace Select_obj.Utils
             Dictionary<string, List<string>> vedDetaleyString = Functions.Functions.SelectAllBlocksByPattern(acTrans, acDoc, acCurDb, ed, "^[ПГХРXP]?\\d{1,2}[гвВГ]?-\\d*"); //Ведомость деталей (Строки)
             foreach (KeyValuePair<string, List<string>> vd in vedDetaleyString)
             {
-                ArmDetal armdet = ArmDetal.Create(vd.Key, vd.Value[0], this.armSortaments);
-                if (armdet != null)
+
+                if (uint.TryParse(vd.Value[0], out uint len))
                 {
-                    if (!vedDetaley.ContainsKey(vd.Key))
-                    {
-                        vedDetaley.Add(vd.Key, armdet);
-                    }
+
+                    this.vedDetaleyList.AddDetal(vd.Key, new uint[] { len }, this.sortament);
+
                 }
+                
+
+                //ArmDetal armdet = ArmDetal.Create(vd.Key, vd.Value[0], this.armSortaments);
+                //if (armdet != null)
+                //{
+                //    if (!vedDetaley.ContainsKey(vd.Key))
+                //    {
+                //        vedDetaley.Add(vd.Key, armdet);
+                //    }
+                //}
             }
+            this.vedDetaleyList.PrintData(ed);// TEST Тестовая печать данных
             // end Ведомость деталей
 
             // Сортамент арматуры

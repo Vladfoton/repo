@@ -21,7 +21,7 @@ namespace Select_obj
 
         public PozitionData GetData(string marka)
         {
-            if(this.LinerSortament.ContainsKey(marka)) return sortament[marka];
+            if(this.PozSortament.ContainsKey(marka)) return sortament[marka];
             else return null;
         }
 
@@ -83,7 +83,7 @@ namespace Select_obj
 
 
 
-        public Dictionary<string, PozitionData> LinerSortament
+        public Dictionary<string, PozitionData> PozSortament
         {
             get { return this.sortament; }
             set { this.sortament = value; }

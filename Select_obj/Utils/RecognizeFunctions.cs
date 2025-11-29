@@ -336,22 +336,22 @@ namespace Select_obj.Utils
             }
         }
 
-        public static PozitionData GetPozitionData(string str, AcadDatabase db)
+        public static PozitionData GetPozitionData(string str, Sortament sortament)
         {// Функция возвращает марку PozitionData  из марки элемента например из строки П10г-1 возвращает 10г,  МУ75х6-1000 => МУ75х6
             string linearArmPozPatern = "[ПГХРXP]?(\\d{1,2}[\\S]?)-";
             string linearStellPozPatern = "([МM][А-КО-ЯA-KO-Z]\\d*,?\\d*?[xх]?\\d*[xх]?\\d*[xх]?[А-Яа-я]?)";
             string listPozPatern = "([МM]Л[А-ЯA-Zа-яa-z]?\\d*[,.]?\\d*?)[хx-]";
             if (!Regex.IsMatch(str, "[MМKКTТСC]") && Regex.IsMatch(str, linearArmPozPatern))
             {
-                return db.sortament.GetData(Regex.Match(str, linearArmPozPatern).Groups[1].Value);
+                return sortament.GetData(Regex.Match(str, linearArmPozPatern).Groups[1].Value);
             }
             else if (!Regex.IsMatch(str, "[MМ]Л") && Regex.IsMatch(str, linearStellPozPatern))
             {
-                return db.sortament.GetData(Regex.Match(str, linearStellPozPatern).Groups[0].Value);
+                return sortament.GetData(Regex.Match(str, linearStellPozPatern).Groups[0].Value);
             }
             else if (Regex.IsMatch(str, listPozPatern))
             {
-                return db.sortament.GetData(Regex.Match(str, listPozPatern).Groups[1].Value);
+                return sortament.GetData(Regex.Match(str, listPozPatern).Groups[1].Value);
             }
             return null;
         }

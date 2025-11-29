@@ -376,12 +376,6 @@ namespace Functions
                         }
                     }
             }
-            //}
-            //else
-            //{
-            //    System.Windows.Forms.MessageBox.Show($"Блок с именем '{blockName}' не найден.");
-            //}
-
             return rezult;
 
 
