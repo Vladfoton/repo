@@ -21,12 +21,22 @@ namespace Select_obj.Utils
         //  а простые не гнутые стержни умножаются 
 
 
-        public static Detal Create(string marka, PozitionData pozData, uint[] size)
+        public static Detal Create(string marka, uint[] size, AcadDatabase db)
         {
+            PozitionData pozData = RecognizeFunctions.GetPozitionData(marka, db);
+            uint[] 
+            if (RecognizeFunctions.GetPozitionData(marka, db) != null)
+            {
+                return new Detal(marka, RecognizeFunctions.GetPozitionData(marka, db), size);
+            }
+            else
+            {
+                Messages.Message.MessageBoxNoExit($"В марке {} распознана позиция \"{}\". Данной позиции нет в сортаменте. ", "Не распознана позиция");
+            }
 
         }
 
-        public Detal(string marka, PozitionData pozData, uint[] size)
+        private Detal(string marka, PozitionData pozData, uint[] size)
         {   // Отдельная штучная позиция. Например П10-1, МД10-1, МЛ4х100х120
             this.Marka = marka;
             this.PozData = pozData;

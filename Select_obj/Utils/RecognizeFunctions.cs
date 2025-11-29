@@ -218,77 +218,102 @@ namespace Select_obj.Utils
 
         public static string GetMarka(string str)
         {
+            str = str.Trim().Replace(" ", "");//Удаление пробелов
+            string linearArmPozPatern = "^(\\d{1,2}[xх])?([A-IN-ZА-ИН-Я]?[1234568][024568]?[а-я]?)[ -](\\d*)";
+            string linearSteelPozPatern = "^(\\d{1,2}[xх])?([MМ][A-ZА-КМ-Я][A_za-zА-Яа-я]?\\d*[A_za-wy-zА-Яа-фц-я]?([xх]\\d*)?([xх]\\d*)?)-(\\d*)";
+            string listSteelPozPatern = "^(\\d{1,2}[xх])?([MМ]Л[а-я]?\\d*,?\\d*)([xх]\\d*[xх]\\d*)?-?(\\d*)?";
+            string karkasPozPatern = "^(\\d{1,2}[xх])?([KКCС][а-яА-ЯA-Za-z][а-яА-ЯA-Za-z]?\\d*)(-(\\d*))?";
+            string zakladnPozPatern = "^(\\d{1,2}[xх])?([МЗТTM][НHнрpд][а-яА-ЯA-Za-z]?\\d*)(-(\\d*))?";
 
-            if (!str.Contains("\\P")) str += "\\P";
-            string patern = @"^(\d{1,2}[xх])?([\S ]*)(\\P|,)";
-            string markaLen = string.Empty;
+            if (!str.Contains(@"\P")) str += @"\P";
 
-            if (Regex.Match(str, patern).Length == 3)
+            string marka = string.Empty;
+            string len = string.Empty;
+
+
+            if (Regex.IsMatch(str, linearArmPozPatern)) // Если арматурная позиция
             {
-                markaLen = Regex.Match(str, patern).Groups[3].Value;
+                marka = Regex.Match(str, linearArmPozPatern).Groups[2].Value.Trim().Replace(" ", "");
+                len = Regex.Match(str, linearArmPozPatern).Groups[3].Value.Trim().Replace(" ", "");
+                return MarkaLen(marka, len);
             }
-            else
+            else if (Regex.IsMatch(str, linearSteelPozPatern))// Если линейная стальная позиция
             {
-                markaLen = Regex.Match(str, patern).Groups[2].Value;
+                //PrintData(str, linearSteelPozPatern);
+                marka = Regex.Match(str, linearSteelPozPatern).Groups[2].Value.Trim().Replace(" ", "");
+                len = Regex.Match(str, linearSteelPozPatern).Groups[5].Value.Trim().Replace(" ", "");
+                return MarkaLen(marka, len);
             }
-            if (markaLen != "")
+            else if (Regex.IsMatch(str, listSteelPozPatern))// Если листовая стальная позиция
             {
-                if (markaLen.Contains('-'))
-                {
-                    string marka = markaLen.Split('-')[0].Trim();
-                    string len = markaLen.Split('-')[1].Trim();
-                    if (uint.TryParse(len, out uint rezult))
-                    {
-                        if (rezult < AcadDatabase.minLenPoz)
-                        {
-                            marka += "-" + rezult.ToString();
-                        }
+                //PrintData(str, listSteelPozPatern);
+                marka = Regex.Match(str, listSteelPozPatern).Groups[2].Value.Trim().Replace(" ", "");
+                len = Regex.Match(str, listSteelPozPatern).Groups[4].Value.Trim().Replace(" ", "");
+                if (Regex.Match(str, listSteelPozPatern).Groups[3].Value.Trim().Replace(" ", "") == "" && Regex.Match(str, listSteelPozPatern).Groups[4].Value.Trim().Replace(" ", "") == "") return string.Empty;
+                if (len != "") marka += Regex.Match(str, listSteelPozPatern).Groups[3].Value.Trim().Replace(" ", "");
 
-                    }
-                    return marka;
-                }
-                else
-                {
-                    string marka = markaLen.Split(',')[0].Trim();
-                    return marka;
-                }
-
-
+                return MarkaLen(marka, len);
             }
-            else
+            else if (Regex.IsMatch(str, karkasPozPatern))// Если каркас
             {
-                return string.Empty;
+                //PrintData(str, karkasPozPatern);
+                marka = Regex.Match(str, karkasPozPatern).Groups[2].Value.Trim().Replace(" ", "");
+                len = Regex.Match(str, karkasPozPatern).Groups[4].Value.Trim().Replace(" ", "");
+                return MarkaLen(marka, len);
+            }
+            else if (Regex.IsMatch(str, zakladnPozPatern))// Если закладная деталь
+            {
+                //PrintData(str, zakladnPozPatern);
+                marka = Regex.Match(str, zakladnPozPatern).Groups[2].Value.Trim().Replace(" ", "");
+                len = Regex.Match(str, zakladnPozPatern).Groups[4].Value.Trim().Replace(" ", "");
+                return MarkaLen(marka, len);
             }
 
+            return string.Empty;
         }
 
-        public static uint GetLength(string str)
+        private static string MarkaLen(string marka, string len)
+        {// Функция объединенеия марки и длинны если длинна меньше minLenPoz
+            if (uint.TryParse(len, out uint rezult))
+            {
+                if (rezult < AcadDatabase.minLenPoz)
+                {
+                    return marka + "-" + len;
+                }
+            }
+            return marka;
+        }
+
+
+        public static uint[] GetLength(string str)
         {
             string len;
-            string patern = @"(-|=)(\d*)";
+            string patern = "(-\\d*)?-(\\d*)";
+            //PrintData(str, patern);
             len = Regex.Match(str, patern).Groups[2].Value;
             if (uint.TryParse(len, out uint rezult))
             {
                 if (rezult < AcadDatabase.minLenPoz)
                 {
-                    return 0;
+                    return new uint[] { 0 };
                 }
+
+
                 else
                 {
-                    return rezult;
+                    return new uint[] { rezult };
                 }
             }
             else
-            {
-                return 0;
-            }
+            { return new uint[] { 0 }; }
         }
+
         public static uint[] GetSize(string str)
         {// Возвращает массив размера позиции. Если в массиве один элемент то это длинна а если 2 то размеры пластины
-            uint len = GetLength(str);
-            if (len != 0)
+            uint[] len = GetLength(str);
+            if (len[0] != 0)
             {
-                return new uint[] { len };
+                return len;
             }
             else
             {
@@ -307,39 +332,50 @@ namespace Select_obj.Utils
                     }
 
                 }
-                return null;
+                return new uint[] { 0 };
             }
         }
 
-        public static string GetMarkaOfPozitionData(string str)
+        public static PozitionData GetPozitionData(string str, AcadDatabase db)
         {// Функция возвращает марку PozitionData  из марки элемента например из строки П10г-1 возвращает 10г,  МУ75х6-1000 => МУ75х6
-            string linearPozPatern = "[ПГХРXP]?(\\d{1,2}[гBВв]?)[( -]";
-            string listPozpatern = "";
-            if (Regex.IsMatch(str, linearPozPatern))
+            string linearArmPozPatern = "[ПГХРXP]?(\\d{1,2}[\\S]?)-";
+            string linearStellPozPatern = "([МM][А-КО-ЯA-KO-Z]\\d*,?\\d*?[xх]?\\d*[xх]?\\d*[xх]?[А-Яа-я]?)";
+            string listPozPatern = "([МM]Л[А-ЯA-Zа-яa-z]?\\d*[,.]?\\d*?)[хx-]";
+            if (!Regex.IsMatch(str, "[MМKКTТСC]") && Regex.IsMatch(str, linearArmPozPatern))
             {
-                return Regex.Match(str, linearPozPatern).Groups[1].Value;
+                return db.sortament.GetData(Regex.Match(str, linearArmPozPatern).Groups[1].Value);
             }
-
-
+            else if (!Regex.IsMatch(str, "[MМ]Л") && Regex.IsMatch(str, linearStellPozPatern))
+            {
+                return db.sortament.GetData(Regex.Match(str, linearStellPozPatern).Groups[0].Value);
+            }
+            else if (Regex.IsMatch(str, listPozPatern))
+            {
+                return db.sortament.GetData(Regex.Match(str, listPozPatern).Groups[1].Value);
+            }
+            return null;
         }
 
 
-        public static Pozition RecognizeString(string str, AcadDatabase db)
-        {
-            string marka = GetMarka(str);
-            uint[] size = GetSize(str);
-            uint count = GetCount(str);
-            if (db.vedDetaleyList.ContainsKey(marka))
-            {
-                return new Pozition(marka, db.vedDetaleyList[marka], size, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
-            }
-            else
-            {
-
-            }
 
 
-            //}
+        //public static Pozition RecognizeString(string str, AcadDatabase db)
+        //{
+        //    string marka = GetMarka(str);
+        //    uint[] size = GetSize(str);
+        //    uint count = GetCount(str);
+        //    if (db.vedDetaleyList.ContainsKey(marka))
+        //    {
+        //        return new Pozition(marka, db.vedDetaleyList[marka], size, db.vedDetaleyList[marka].pozType == "Арматура", false, count);
+        //    }
+        //    else
+        //    {
 
-        }
+        //    }
+
+
+        //    //}
+
+        //}
+    }
 }
