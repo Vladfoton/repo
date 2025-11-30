@@ -24,7 +24,7 @@ namespace Select_obj
         public static char[] armGradeList = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T' };// Порядок сортировки арматурных позиций
 
         //private string linearPozCategory;  // Вид линейной позиции Например "Арматура", "Металлопрокат", "Гидроизоляция", и.т.п.
-        private bool isDetal; // true если позиция должна быть в списке деталей в спецификации.
+        private bool isDetal; // true если поз-иция должна быть в списке деталей в спецификации.
         private bool isVRS; // true если позиция должна быть включена в ВРС.
         private string dataString;
 
@@ -123,7 +123,7 @@ namespace Select_obj
                     else 
                     {
                         string sizestr = $"Площадь: {this.Square}";
-                        this.dataString = $"\nМарка: {this.Marka}, Наименование {this.pozitionData.specString}, {sizestr}  Масса: {this.Massa}   Количество {this.Count} В ведомости деталей {this.IsVedomostDetaley} Штучная позиция {this.IsPieceItem}";
+                        this.dataString = $"\nМарка: {this.Marka}, Наименование {this.pozitionData.specString}, Площадь: {this.Square}  Масса: {this.Massa}   Количество {this.Count} В ведомости деталей {this.IsVedomostDetaley} Штучная позиция {this.IsPieceItem}";
                     }
                 }
 
