@@ -93,12 +93,14 @@ namespace Select_obj.Utils
                 if (this.Size.Length == 1)
                 {
                     string sizestr = $"Длинна: {this.Size[0].ToString()}";
+                    this.dataString = $"\nМарка: {this.Marka}, Наименование {this.PozData.specString}, {sizestr}  Масса: {this.Massa}  В ведомости деталей {this.IsVedomostDetaley}";
                 }
                 else
                 {
                     string sizestr = $"Размеры: {this.Size[0].ToString()} х {this.Size[1].ToString()}";
+                    this.dataString = $"\nМарка: {this.Marka}, Наименование {this.PozData.specString}, {sizestr}  Масса: {this.Massa}  В ведомости деталей {this.IsVedomostDetaley}";
                 }
-                this.dataString = $"\nМарка: {this.Marka}, Наименование {this.PozData.specString}, {sizestr}  Масса: {this.Massa}  В ведомости деталей {this.IsVedomostDetaley}";
+
             }
         }
 

@@ -541,6 +541,17 @@ namespace Functions
             return dict1;
         }
 
+        public static bool CompareArrays(uint[] arr1, uint[] arr2)
+        {
+            if(arr1.Length != arr2.Length) return false;
+            bool rezult;
+            for (int i=0 ; i<arr1.Length; i++)
+            {
+                if(arr1[i] != arr2[i]) return false;
+            }
+            return true;
+        }
+
 
 
 
