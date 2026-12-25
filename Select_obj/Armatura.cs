@@ -56,11 +56,19 @@ namespace Select_obj
             }
             string len = Convert.ToString(Regex.Match(str1, "[-=]\\d*")).Trim("-= ".ToCharArray()); // обрезка - или =
 
-            if (db.vedDetaley.ContainsKey(marka + "-" + len)) // Проверка есть ли позиция в списке ведомостей деталей
+            string key = marka + "-" + len;
+            Detal detal = db.vedDetaleyList.GetData(key);
+            if (detal != null) // Проверка есть ли позиция в списке ведомостей деталей
             {
-                if(db.vedDetaley[marka + "-" + len].IsMultiple) count *= armMultiple;
-                return new Armatura(db.vedDetaley[marka + "-" + len], count); // Создание арматурной позиции на основе данных в ведомости деталей
+                if (detal.IsMultiple) count *= armMultiple;
+                return new Armatura(detal, count);
             }
+
+            //if (db.vedDetaley.ContainsKey(marka + "-" + len)) // Проверка есть ли позиция в списке ведомостей деталей
+            //{
+            //    if(db.vedDetaley[marka + "-" + len].IsMultiple) count *= armMultiple;
+            //    return new Armatura(db.vedDetaley[marka + "-" + len], count); // Создание арматурной позиции на основе данных в ведомости деталей
+            //}
             else
             {
                 //TODO Заменить на функции Recognize
@@ -113,7 +121,7 @@ namespace Select_obj
             string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
             if (str1 == "")
             {
-                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                Messages.Message.MessageBoxNoExit($"Строка \"{stringData}\" не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
                 return null;
             }
             string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
@@ -194,6 +202,28 @@ namespace Select_obj
                 this.Massa = armType.Massa1m * this.Length; // Если позиция штучная то масса равна массе 1 пог метра * длинну позиции
             }
             this.armGradeLevel = Functions.Functions.ArmGetGradeLevel(this.Marka, this.ArmType.Diametr, this.IsMetrPogony, armGradeList);// число для сортировки позиций в спецификации
+        }
+
+        public Armatura(Detal detal, uint count)
+        // Конструктор арматурной позиции из ведомости деталей (VedDetaley) без обращения к db.armSortaments
+        {
+            PozitionData poz = detal.PozData;
+            byte diametr = RecognizeFunctions.ArmPozGetDiametr(poz.Marka);
+            string sufix = RecognizeFunctions.ArmPozGetSufix(poz.Marka);
+            string massaStr = poz.Massa.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            this.Marka = detal.Marka;
+            this.ArmType = ArmType.Create(diametr.ToString(), sufix, poz.Material, poz.Standart, massaStr);
+            this.Length = (detal.Size != null && detal.Size.Length > 0) ? detal.Size[0] : 0;
+            this.IsMetrPogony = false;
+            this.IsMultiple = detal.IsMultiple;
+            this.IsVedomostDetaley = detal.IsVedomostDetaley;
+            this.Count = count;
+            this.Massa = detal.Massa;
+            if (this.ArmType != null)
+            {
+                this.armGradeLevel = Functions.Functions.ArmGetGradeLevel(this.Marka, this.ArmType.Diametr, this.IsMetrPogony, armGradeList);
+            }
         }
 
         public Armatura(ArmDetal armDetal, uint count)

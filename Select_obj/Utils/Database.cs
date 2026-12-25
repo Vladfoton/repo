@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 
 namespace Select_obj.Utils
 {
@@ -79,14 +80,14 @@ namespace Select_obj.Utils
                     this.vedDetaleyList.AddDetal(vd.Key, new uint[] { len }, this.sortament);
 
                 }
-                
 
-                //ArmDetal armdet = ArmDetal.Create(vd.Key, vd.Value[0], this.armSortaments);
+
+                //armdetal armdet = armdetal.create(vd.key, vd.value[0], this.armsortaments);
                 //if (armdet != null)
                 //{
-                //    if (!vedDetaley.ContainsKey(vd.Key))
+                //    if (!veddetaley.containskey(vd.key))
                 //    {
-                //        vedDetaley.Add(vd.Key, armdet);
+                //        veddetaley.add(vd.key, armdet);
                 //    }
                 //}
             }
@@ -117,10 +118,10 @@ namespace Select_obj.Utils
                 {
                     Dictionary<string, string> blockAtrs = Functions.Functions.ReadBlockAtr(acTrans, blockRef);
                     //TEST
-                    foreach(KeyValuePair<string, string> vd in blockAtrs)
-                    {
-                        ed.WriteMessage($"***  {vd.Key}   {vd.Value}");
-                    }
+                    //foreach(KeyValuePair<string, string> vd in blockAtrs)
+                    //{
+                    //    ed.WriteMessage($"***  {vd.Key}   {vd.Value}");
+                    //}
                     //END TEST
 
                     KarkasData karkas = KarkasData.Create(blockAtrs, this.armSortaments);
@@ -134,7 +135,40 @@ namespace Select_obj.Utils
                         {
                             if (karkas != this.karkasList[karkas.Marka])
                             {
-                                Messages.Message.MessageBoxNoExit($"Имеются несколько блоков с маркой каркаса {karkas.Marka} с разными параметрами. Необходимо или удалить дубликаты или сделать блоки с идентичными данными", "Ошибка в блоках Каркас");
+                                string armdata = "";
+                                foreach(Armatura arm in this.karkasList[karkas.Marka].ArmList)
+                                {
+                                    armdata += "Марка: "+arm.Marka + " Длина: "+ arm.Length +"\n ";
+                                }
+
+                                string armdata1 = "";
+                                foreach (Armatura arm in karkas.ArmList)
+                                {
+                                    armdata1 += "Марка: " + arm.Marka + " Длина: " + arm.Length + "\n ";
+                                }
+
+                                int answer = Messages.ThreeButtonDialog.Show($"В списке каркасов уже есть каркас с маркой {this.karkasList[karkas.Marka].Marka}\nДанные имеющегося каркаса:\n Обозначение {this.karkasList[karkas.Marka].Oboznachenie}\n Входящие позиции :\n {armdata} \n\nДанные нового каркаса:\n Обозначение {karkas.Oboznachenie}\n Входящие позиции :\n {armdata1} \n\n ", "Марки в блоках каркасов дублируются","Объединить данные марок","Оставить старую","Заменить");
+                                //TODO добавить отработку нажатий кнопок
+                                switch (answer)
+                                {
+                                    case 0:
+                                        // Объединить данные Добавление арматурынх позиций в каркас;
+
+                                        this.karkasList[karkas.Marka] += karkas;
+                                        
+                                        break;
+                                    case 1:
+                                        // Оставить исходный вариант
+                                        break;
+                                    case 2:
+                                        // Заменить данные на новые
+                                        this.karkasList[karkas.Marka] = karkas;
+                                        break;
+                                    case -1:
+                                        // Оставить исходный вариант
+                                        break;
+                                }
+                               
                             }
                         }
 
@@ -329,11 +363,14 @@ namespace Select_obj.Utils
                     ed.WriteMessage($"\nДиаметр: {armType.Diametr}, Класс: {armType.Klass}, Стандарт: {armType.Standart},  Масса 1п.м. {armType.Massa1m}");
                 }
             }
-            ed.WriteMessage($"\n\nВедомость деталей :");
-            foreach (KeyValuePair<string, ArmDetal> detal in this.vedDetaley)
-            {
-                ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
-            }
+            vedDetaleyList.PrintData(ed);
+
+            //ed.WriteMessage($"\n\nВедомость деталей :");
+
+            //foreach (KeyValuePair<string, ArmDetal> detal in vedDetaley)
+            //{
+            //    ed.WriteMessage($"\nМарка: {detal.Key}, Диаметр {detal.Value.ArmType.Diametr}, Длинна: {detal.Value.Length}  Масса: {detal.Value.Massa}  Класс {detal.Value.ArmType.Klass}, Стандарт {detal.Value.ArmType.Standart} IsVedDet {detal.Value.IsVedomostDetaley}");
+            //}
 
             ed.WriteMessage($"\n\nСписок каркасов :");
             foreach (KeyValuePair<string, KarkasData> karkasData in this.karkasList)

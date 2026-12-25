@@ -33,14 +33,14 @@ namespace Select_obj
             List<Armatura> armList1 = new List<Armatura>();
             foreach (string stringData in blockAtrList.Values)
             {
-                Armatura arm = Armatura.Create(stringData, armSortament);
-                if (arm != null)
+                if (stringData != "" && stringData != null)
                 {
-                    armList1.Add(arm);
-                }
-                else
-                {
-                    return null;
+                    Armatura arm = Armatura.Create(stringData, armSortament);
+                    if (arm != null)
+                    {
+                        armList1.Add(arm);
+                    }
+
                 }
             }
 
@@ -89,7 +89,7 @@ namespace Select_obj
                 float massa = 0f;
                 foreach (Armatura arm in this.armList)
                 {
-                    massa += arm.Massa * arm.Count;
+                    massa += arm.Massa * arm.Count * arm.Length/1000;
                 }
                 this.massa = massa;
             }
@@ -141,6 +141,24 @@ namespace Select_obj
         public static bool operator !=(KarkasData left, KarkasData right)
         {
             return !(left == right);
+        }
+
+        public static KarkasData operator +(KarkasData thisone, KarkasData other)
+        {
+            if (thisone is null) return other;
+            if (other is null) return thisone;
+
+            List<Armatura> combinedArmList = new List<Armatura>();
+            if (thisone.ArmList != null)
+            {
+                combinedArmList.AddRange(thisone.ArmList);
+            }
+            if (other.ArmList != null)
+            {
+                combinedArmList.AddRange(other.ArmList);
+            }
+
+            return new KarkasData(thisone.Marka, thisone.Oboznachenie, thisone.Naimenovanie, combinedArmList);
         }
 
     }

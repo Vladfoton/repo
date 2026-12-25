@@ -201,7 +201,7 @@ namespace Select_obj
 
         private int FillTableKarkas(Table newTable, int[] columnWidthList, int row, Property property)
         {
-            // Заполнение таблицы арматурными позициями
+            // Заполнение таблицы позициями каркасами и сетками
 
             List<Karkas> sortedKarkasValues = new List<Karkas>(property.KarkasList.Values);
             sortedKarkasValues.Sort((p1, p2) => p1.KarkasData.gradeLevel.CompareTo(p2.KarkasData.gradeLevel));

@@ -76,9 +76,10 @@ namespace Select_Parameters
                 {
                     TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed, constrElem);
                 }
-
+                
 
                 db.PrintData(ed); // Тестовая печать данных базы данных
+                
 
                 acTrans.Commit();
             }
