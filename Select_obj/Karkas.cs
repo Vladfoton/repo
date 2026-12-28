@@ -72,7 +72,7 @@ namespace Select_obj
             }
             else// Если позиция штучная то длина = длина, а количество =count
             {
-                this.Length = length;
+                this.Length = 1000;
                 this.Count = count;
             }
 
