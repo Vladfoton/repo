@@ -56,7 +56,7 @@
     <Compile Include="ArmType.cs" />
     <Compile Include="ArmDetal.cs" />
     <Compile Include="Armatura.cs" />
-    <Compile Include="Table_VRS.cs" />
+    <Compile Include="Table_Single_VRS.cs" />
     <Compile Include="Utils\Detal.cs" />
     <Compile Include="Utils\Sortament.cs" />
     <Compile Include="PozitionData.cs" />

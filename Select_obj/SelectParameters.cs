@@ -6,6 +6,7 @@ using Select_obj;
 using Select_obj.Utils;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
@@ -72,16 +73,35 @@ namespace Select_Parameters
                 }
 
                 //TEST Формирование спецификации
-                foreach (ConstrElement constrElem in constrElementsList.Values)
+
+
+                foreach (ConstrElement constrElem in constrElementsList.Values.OrderBy(n=>n.ConstrName))
                 {
-                    TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed, constrElem);
+                    if (constrElem.SpecificationType)
+                    {
+                        // Групповая спецификация
+                        //TODO Сделать групповую спецификацию
+                    }
+                    else
+                    {
+                        TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed, constrElem);// Одиночная спецификация
+                    }
                 }
 
                 //TEST Формирование VRS
-                foreach (ConstrElement constrElem in constrElementsList.Values)
+                foreach (ConstrElement constrElem in constrElementsList.Values.OrderBy(n => n.ConstrName))
                 {
-                    Table_VRS tableVRS = new Table_VRS(acTrans, acDoc, acCurDb, ed, constrElem);
-                    tableVRS.PrintData(ed);
+                    if (constrElem.VrsType)
+                    {
+                        // Групповая ВРС
+                        //TODO Сделать групповую ВРС
+                    }
+                    else
+                    {
+                        Table_Single_VRS tableVRS = new Table_Single_VRS(acTrans, acDoc, acCurDb, ed, constrElem); //Одиночная ВРС
+
+                        tableVRS.PrintData(ed);
+                    }
                 }
 
 

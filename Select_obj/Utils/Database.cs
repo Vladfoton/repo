@@ -91,7 +91,7 @@ namespace Select_obj.Utils
                 //    }
                 //}
             }
-            this.vedDetaleyList.PrintData(ed);// TEST Тестовая печать данных
+            //this.vedDetaleyList.PrintData(ed);// TEST Тестовая печать данных
             // end Ведомость деталей
 
             // Сортамент арматуры

@@ -8,16 +8,17 @@ using System.Linq;
 
 namespace Select_obj
 {
-    public class Table_VRS
+    public class Table_Single_VRS
     {
         private Dictionary<ArmType, float> armtypeList;
         private string constrName;
 
-        public Table_VRS(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement)
+        public Table_Single_VRS(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement)
         {
-            // Исходные данные для таблицы
-            armtypeList = Functions.Functions.GetVrsColumn(constrElement);
+            // Исходные данные для ВРС
+            armtypeList = Functions.Functions.GetVrsColumn(constrElement); // список позиций
             constrName = constrElement.ConstrName;
+            
         }
 
         public void PrintData(Editor ed)
