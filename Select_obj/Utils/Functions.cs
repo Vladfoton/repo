@@ -523,38 +523,15 @@ namespace Functions
             { 
                 foreach(Armatura arm in property.ArmPozitionsList.Values) // Суммирование арматурных позиций
                 {
-                    if(rezult.ContainsKey(arm.ArmType))
-                        {
-                            if(arm.IsMetrPogony)
-                                rezult[arm.ArmType] += arm.Massa * arm.Length;
-                            else rezult[arm.ArmType] += arm.Massa * arm.Count;
-                        }
-                    else
-                    {
-                        if (arm.IsMetrPogony)
-                            rezult.Add(arm.ArmType, arm.Massa * arm.Length);
-                        else rezult.Add(arm.ArmType, arm.Massa * arm.Count);
-
-                    }
+                    ArmAddData(arm);
                 }
 
                 foreach (Karkas kark in property.KarkasList.Values)
                 {
+                    
                     foreach (Armatura arm in kark.KarkasData.ArmList) // Суммирование арматурных позиций
                     {
-                        if (rezult.ContainsKey(arm.ArmType))
-                        {
-                            if (arm.IsMetrPogony)
-                                rezult[arm.ArmType] += arm.Massa * arm.Length/1000;
-                            else rezult[arm.ArmType] += arm.Massa * arm.Count;
-                        }
-                        else
-                        {
-                            if (arm.IsMetrPogony)
-                                rezult.Add(arm.ArmType, arm.Massa * arm.Length/1000);
-                            else rezult.Add(arm.ArmType, arm.Massa * arm.Count);
-
-                        }
+                        ArmAddData(arm, kark.Length, kark.Count);
 
                     }
 
@@ -563,9 +540,31 @@ namespace Functions
             }
             return rezult;
 
+            void ArmAddData(Armatura arm, float length = 1000f, uint count = 1)
+            {
+                if (rezult.ContainsKey(arm.ArmType))
+                {
+                    if (arm.IsMetrPogony)
+                        rezult[arm.ArmType] += length/1000 * count * arm.Massa * arm.Length / 1000;
+                    else rezult[arm.ArmType] += length / 1000 * count * arm.Massa * arm.Count;
+                }
+                else
+                {
+                    if (arm.IsMetrPogony)
+                        rezult.Add(arm.ArmType, length / 1000 * count * arm.Massa * arm.Length / 1000);
+                    else rezult.Add(arm.ArmType, length / 1000 * count * arm.Massa * arm.Count);
+
+                }
+
+
+            }
+
+
 
 
         }
+
+
 
         public static bool KarkasCompareLists(List<Armatura> list1, List<Armatura> list2)
         {
