@@ -515,7 +515,7 @@ namespace Functions
         }
 
 
-        public static Dictionary<ArmType, float> GetVrsColumnCount(ConstrElement constrElement)
+        public static Dictionary<ArmType, float> GetVrsColumn(ConstrElement constrElement)
         {
             // Функция создает словарь <Тип арматуры, общая масса этого типа в рамках конструктивного элемента без учета закладных деталей>
             var rezult = new Dictionary<ArmType, float>();

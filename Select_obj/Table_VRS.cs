@@ -14,7 +14,7 @@ namespace Select_obj
         public Table_VRS(Transaction acTrans, Document acDoc, Database acCurDb, Editor ed, ConstrElement constrElement)
         {
             // Исходные данные для таблицы
-            armtypeList = Functions.Functions.GetVrsColumnCount(constrElement);
+            armtypeList = Functions.Functions.GetVrsColumn(constrElement);
         }
 
         public void PrintData(Editor ed)
