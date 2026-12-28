@@ -157,7 +157,7 @@ namespace Select_obj
             // Заполнение таблицы арматурными позициями
 
             List<Armatura> sortedArmValues = new List<Armatura>(property.ArmPozitionsList.Values);
-            sortedArmValues.Sort((p1, p2) => p1.armGradeLevel.CompareTo(p2.armGradeLevel));
+            sortedArmValues.Sort((p1, p2) => p1.ArmGradeLevel.CompareTo(p2.ArmGradeLevel));
             foreach (Armatura arm in sortedArmValues)
             {
                 if (arm.IsVedomostDetaley) newTable.Cells[newTable.Rows.Count - 1, 0].TextString = " * - см. ведомость деталей";

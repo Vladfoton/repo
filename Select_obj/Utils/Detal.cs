@@ -53,7 +53,7 @@ namespace Select_obj.Utils
             if (size.Length == 1) this.Massa = this.Size[0] * this.PozData.Massa / 1000; // Масса линейной позиции
             else this.Massa = this.Size[0] * this.Size[1] * this.PozData.Massa / 1000000; // Масса плоской позиции
             this.isVedomostDetaley = Regex.IsMatch(this.Marka, pattern);
-            this.isMultiple = !Regex.IsMatch(marka, pattern) || !(marka[0] == 'M') || !(marka[0] == 'М');
+            this.isMultiple = !Regex.IsMatch(marka, pattern) || (marka[0] == 'M') || (marka[0] == 'М');
             this.DataString = "";//Виртуальное присвоение для запуска settera
         }
 

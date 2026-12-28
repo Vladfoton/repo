@@ -25,7 +25,7 @@ namespace Select_obj
         private bool isMetrPogon; // если поз в пог метрах то true, Если штучная - false
         private bool isMultiple; // если true то количество умножается на коэффициет для нескольких слоев арматуры (например гнутые позиции не умножаются)
         private uint count; // Количество  Если поз в пог метрах то count =1
-        public uint armGradeLevel;
+        private uint armGradeLevel;
         public static char[] armGradeList = new char[] { '_', 'П', 'Г', 'Х', 'X', 'Р', 'P', 'Т', 'T' };// Порядок сортировки гнутых арматурных позиций
         //private static bool isOK; // Служебная переменная контроля распознавания данных
 
@@ -36,7 +36,7 @@ namespace Select_obj
             string str1 = Convert.ToString(Regex.Match(stringData, AcadDatabase.patternArmPoz));
             if(str1 =="")
             {
-                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Cтрока выноски не распознана!");
+                Messages.Message.MessageBoxNoExit($"Строка {stringData} не соответствует шаблону арматурной позиции. Данная позиция не будет добавлена в спецификацию", "Строка выноски не распознана!");
                 return null;
             }
             string marka = Convert.ToString(Regex.Match(str1, "[ПГХРXP]?\\d{1,2}[гBВв]?[( -]"));
@@ -77,7 +77,7 @@ namespace Select_obj
                     if (len_num < AcadDatabase.minLenPoz)
                     {
                         Messages.Message.MessageBoxNoExit($"В строке {stringData} распознана марка {marka}-{len}.\n Данная марка может быть арматурной деталью, но в ведомости деталей эта марка отсутствует.\n Возможно необходимо добавить позицию в ведомость деталей.\nДанная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
-                        return null; // Если длинна меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается
+                        return null; // Если длина меньше minLenArmPoz  и эта позиция не из ведомости деталей то позиция не создается
                     }
 
                     diametr_num = RecognizeFunctions.ArmPozGetDiametr(marka);
@@ -107,8 +107,8 @@ namespace Select_obj
                 }
                 else
                 {
-                    Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознана длинна. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
-                    return null; // Если длинна не распозналась и эта позиция не из ведомости деталей то позиция не создается
+                    Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознана длина. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
+                    return null; // Если длина не распозналась и эта позиция не из ведомости деталей то позиция не создается
                 }
 
             }
@@ -170,8 +170,8 @@ namespace Select_obj
                 }
                 else
                 {
-                    Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознана длинна. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
-                    return null; // Если длинна не распозналась и эта позиция не из ведомости деталей то позиция не создается
+                    Messages.Message.MessageBoxNoExit($"В строке {stringData} не распознана длина. Данная позиция не будет добавлена в спецификацию", "Ошибка создания арматурной позиции");
+                    return null; // Если длина не распозналась и эта позиция не из ведомости деталей то позиция не создается
                 }
 
             
@@ -199,7 +199,7 @@ namespace Select_obj
                 this.Massa = armType.Massa1m; // Если позиция в погонных метрах то масса равна массе 1 пог метра
             else
             {
-                this.Massa = armType.Massa1m * this.Length; // Если позиция штучная то масса равна массе 1 пог метра * длинну позиции
+                this.Massa = armType.Massa1m * this.Length/1000; // Если позиция штучная то масса равна массе 1 пог метра * длинну позиции
             }
             this.armGradeLevel = Functions.Functions.ArmGetGradeLevel(this.Marka, this.ArmType.Diametr, this.IsMetrPogony, armGradeList);// число для сортировки позиций в спецификации
         }
@@ -280,11 +280,11 @@ namespace Select_obj
 
         public override int GetHashCode()
         {
-            unchecked // Проверка переполнения
+            unchecked
             {
                 int hash = 17;
-                hash = hash * 23 + this.marka.GetHashCode();
-                hash = hash * 23 + this.armType.GetHashCode();
+                hash = hash * 23 + (this.marka != null ? StringComparer.Ordinal.GetHashCode(this.marka) : 0);
+                hash = hash * 23 + (this.armType != null ? EqualityComparer<ArmType>.Default.GetHashCode(this.armType) : 0);
                 hash = hash * 23 + this.isMetrPogon.GetHashCode();
                 hash = hash * 23 + this.isMultiple.GetHashCode();
                 hash = hash * 23 + this.isVedomostDetaley.GetHashCode();
@@ -292,14 +292,14 @@ namespace Select_obj
             }
         }
 
-        public static bool operator == (Armatura left, Armatura right)
+        public static bool operator ==(Armatura left, Armatura right)
         {
-            // Обработка null
-            if (ReferenceEquals(left, null) && ReferenceEquals(right, null))
+            if (ReferenceEquals(left, right))
             {
                 return true;
             }
-            if (ReferenceEquals(left, null) || ReferenceEquals(right, null))
+
+            if (left is null || right is null)
             {
                 return false;
             }
@@ -314,27 +314,57 @@ namespace Select_obj
 
         public static Armatura operator +(Armatura thisone, Armatura other)
         {
-            if ((thisone != other) || other == null)
+            if (thisone is null && other is null)
             {
-                return thisone;
+                return null;
             }
-            if(thisone.IsMetrPogony)
-            {
-                uint rezult = thisone.length + other.length;
-                thisone.length = rezult;
-            }
-            else
-            {
-                uint rezult = thisone.count + other.count;
-                thisone.count=rezult;
-            }
-            return thisone;
-        }
 
+            if (thisone is null)
+            {
+                return Clone(other);
+            }
+
+            if (other is null || thisone != other)
+            {
+                return Clone(thisone);
+            }
+
+            Armatura result = Clone(thisone);
+            checked
+            {
+                if (result.isMetrPogon)
+                {
+                    result.length = thisone.length + other.length;
+                }
+                else
+                {
+                    result.count = thisone.count + other.count;
+                }
+            }
+
+            return result;
+        }
+        private static Armatura Clone(Armatura source)
+        {
+            return new Armatura(
+                source.marka,
+                source.armType,
+                source.isMetrPogon ? 1u : source.length,
+                source.isVedomostDetaley,
+                source.isMetrPogon,
+                source.count)
+            {
+                length = source.length,
+                count = source.count,
+                massa = source.massa,
+                isMultiple = source.isMultiple,
+                armGradeLevel = source.armGradeLevel
+            };
+        }
 
         public void PrintData(Editor ed)
         {
-            ed.WriteMessage($"\n Марка: {this.Marka} Диаметр: {this.ArmType.Diametr} Длинна: {this.Length} Масса {this.Massa}  Количество {this.Count}  Класс {this.ArmType.Klass}  Стандарт {this.armType.Standart}  armGradeLevel : {this.armGradeLevel}");
+            ed.WriteMessage($"\n Марка: {this.Marka} Диаметр: {this.ArmType.Diametr} Длина: {this.Length} Масса {this.Massa}  Количество {this.Count}  Класс {this.ArmType.Klass}  Стандарт {this.armType.Standart}  armGradeLevel : {this.armGradeLevel}");
 
         }
     }

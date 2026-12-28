@@ -47,6 +47,50 @@ namespace Select_obj
             this.massa1m = ConvertStringAtributeToFloat(massa1m, "Масса 1п.м.", "1.208");
         }
 
+        public override bool Equals(object obj)
+        {
+            // Проверка на null и на совпадение типов
+            if (obj == null || GetType() != obj.GetType())
+            {
+                return false;
+            }
+            ArmType other = (ArmType)obj;
+            return (this.Diametr == other.Diametr) && (this.Standart == other.Standart) && (this.Klass == other.Klass);
+        }
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                int hash = 17;
+                hash = hash * 23 + this.Diametr.GetHashCode();
+                hash = hash * 23 + this.Standart.GetHashCode();
+                hash = hash * 23 + this.Klass.GetHashCode();
+
+                return hash;
+            }
+        }
+
+        public static bool operator ==(ArmType left, ArmType right)
+        {
+            if (ReferenceEquals(left, right))
+            {
+                return true;
+            }
+
+            if (left is null || right is null)
+            {
+                return false;
+            }
+
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(ArmType left, ArmType right)
+        {
+            return !(left == right);
+        }
+
 
 
         //_________start setters and getters______________
