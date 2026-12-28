@@ -14,7 +14,7 @@ namespace Select_obj
         private string constrName;// Наименование конструкции (Например "Плита Пм1")
         private Dictionary<string, Property> propertyList = new Dictionary<string, Property>(); // словарь вида <level,Property>
         private bool specificationHead; // Шапка одиночной спецификации true - с шапкой, false - без шапки
-        private bool vrsType; //тип врс true - групповая, false - одиночная
+        private bool vrsType; //тип врс true - групповая, false - одиночная (групповая каждый уровень на отдельной строке, одиночная в одной строке все уровни конструкции
         private bool specificationType; //тип спецификации true - групповая, false - одиночная
         private float multipleVrs; // Коэффициент умножения расхода арматуры в ВРС (Например 1.1)
 

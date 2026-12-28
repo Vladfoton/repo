@@ -1,6 +1,7 @@
 ﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.GraphicsInterface;
 using Autodesk.AutoCAD.Runtime;
 using Select_obj;
 using Select_obj.Utils;
@@ -513,6 +514,59 @@ namespace Functions
 
         }
 
+
+        public static Dictionary<ArmType, float> GetVrsColumnCount(ConstrElement constrElement)
+        {
+            // Функция создает словарь <Тип арматуры, общая масса этого типа в рамках конструктивного элемента без учета закладных деталей>
+            var rezult = new Dictionary<ArmType, float>();
+            foreach (Property property in constrElement.PropertyList.Values)
+            { 
+                foreach(Armatura arm in property.ArmPozitionsList.Values) // Суммирование арматурных позиций
+                {
+                    if(rezult.ContainsKey(arm.ArmType))
+                        {
+                            if(arm.IsMetrPogony)
+                                rezult[arm.ArmType] += arm.Massa * arm.Length;
+                            else rezult[arm.ArmType] += arm.Massa * arm.Count;
+                        }
+                    else
+                    {
+                        if (arm.IsMetrPogony)
+                            rezult.Add(arm.ArmType, arm.Massa * arm.Length);
+                        else rezult.Add(arm.ArmType, arm.Massa * arm.Count);
+
+                    }
+                }
+
+                foreach (Karkas kark in property.KarkasList.Values)
+                {
+                    foreach (Armatura arm in kark.KarkasData.ArmList) // Суммирование арматурных позиций
+                    {
+                        if (rezult.ContainsKey(arm.ArmType))
+                        {
+                            if (arm.IsMetrPogony)
+                                rezult[arm.ArmType] += arm.Massa * arm.Length/1000;
+                            else rezult[arm.ArmType] += arm.Massa * arm.Count;
+                        }
+                        else
+                        {
+                            if (arm.IsMetrPogony)
+                                rezult.Add(arm.ArmType, arm.Massa * arm.Length/1000);
+                            else rezult.Add(arm.ArmType, arm.Massa * arm.Count);
+
+                        }
+
+                    }
+
+                }
+
+            }
+            return rezult;
+
+
+
+        }
+
         public static bool KarkasCompareLists(List<Armatura> list1, List<Armatura> list2)
         {
             //Сравнение списков арматуры для сравнения каркасов
@@ -543,14 +597,17 @@ namespace Functions
 
         public static bool CompareArrays(uint[] arr1, uint[] arr2)
         {
+            //Сравнение массивов поэлементно
             if(arr1.Length != arr2.Length) return false;
-            bool rezult;
+
             for (int i=0 ; i<arr1.Length; i++)
             {
                 if(arr1[i] != arr2[i]) return false;
             }
             return true;
         }
+
+
 
 
 

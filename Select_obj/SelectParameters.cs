@@ -76,10 +76,17 @@ namespace Select_Parameters
                 {
                     TableSingleConstr table = new TableSingleConstr(acTrans, acDoc, acCurDb, ed, constrElem);
                 }
-                
 
-                db.PrintData(ed); // Тестовая печать данных базы данных
-                
+                //TEST Формирование VRS
+                foreach (ConstrElement constrElem in constrElementsList.Values)
+                {
+                    Table_VRS tableVRS = new Table_VRS(acTrans, acDoc, acCurDb, ed, constrElem);
+                    tableVRS.PrintData(ed);
+                }
+
+
+                //db.PrintData(ed); // Тестовая печать данных базы данных
+
 
                 acTrans.Commit();
             }

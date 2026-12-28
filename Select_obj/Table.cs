@@ -54,6 +54,11 @@ namespace Select_obj
                 }
             }
 
+            bool hasVedomostDetaley = constrElement.PropertyList.Values.SelectMany(p => p.ArmPozitionsList.Values).Any(arm => arm.IsVedomostDetaley);
+
+            int lastDataRow = hasVedomostDetaley ? newTable.Rows.Count - 2 : newTable.Rows.Count - 1;
+
+
             //Настройка границ
             //Title
             Cell cell = newTable.Cells[0, 0];
@@ -61,42 +66,49 @@ namespace Select_obj
             cell.Borders.Top.IsVisible = false;
             cell = newTable.Cells[0, 5];
             cell.Borders.Right.IsVisible = false;
-            //data
+
+            // Data
             for (int col = 0; col < newTable.Columns.Count; col++)
             {
-                for (int row = 1; row < newTable.Rows.Count; row++)
+                for (int row = 1; row <= lastDataRow; row++)
                 {
-                    newTable.Cells[row, col].Borders.Left.LineWeight = lineWeigthThick;
-                    newTable.Cells[row, col].Borders.Right.LineWeight = lineWeigthThick;
-                    if (row == 1)// Первая строка (Шапка)
-                    {
-                        newTable.Cells[row, col].Borders.Top.LineWeight = lineWeigthThick;
-                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
-                    }
-                    else if (row == newTable.Rows.Count - 2) // Предпоследняя строка
-                    {
-                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThick;
-                    }
-                    else if (row == newTable.Rows.Count - 1) // Последняя строка Ведомость деталей
-                    {
-                        ;
-                        newTable.Cells[row, col].Borders.Left.IsVisible = false;
-                        newTable.Cells[row, col].Borders.Bottom.IsVisible = false;
-                        newTable.Cells[row, col].Borders.Right.IsVisible = false;
-                        newTable.Cells[row, col].Borders.Top.LineWeight = lineWeigthThick;
+                    var borders = newTable.Cells[row, col].Borders;
+                    borders.Left.LineWeight = lineWeigthThick;
+                    borders.Right.LineWeight = lineWeigthThick;
 
-                    }
-                    else // Строки данных
+                    if (row == 1) // Шапка
                     {
-                        newTable.Cells[row, col].Borders.Bottom.LineWeight = lineWeigthThin;
+                        borders.Top.LineWeight = lineWeigthThick;
+                        borders.Bottom.LineWeight = lineWeigthThick;
                     }
+                    else if (row == lastDataRow) // Последняя строка данных
+                    {
+                        borders.Bottom.LineWeight = lineWeigthThick;
+                    }
+                    else // Обычные строки данных
+                    {
+                        borders.Bottom.LineWeight = lineWeigthThin;
+                    }
+                }
+
+                if (hasVedomostDetaley) // Строка примечания под таблицей
+                {
+                    var noteBorders = newTable.Cells[newTable.Rows.Count - 1, col].Borders;
+                    noteBorders.Left.IsVisible = false;
+                    noteBorders.Bottom.IsVisible = false;
+                    noteBorders.Right.IsVisible = false;
                 }
             }
 
             //Объединение ячеек нижней строки (см. вед деталей)
 
-            CellRange range = CellRange.Create(newTable, newTable.Rows.Count - 1, 0, newTable.Rows.Count - 1, newTable.Columns.Count - 1);
-            newTable.MergeCells(range);
+            if (hasVedomostDetaley)
+            {
+                int noteRow = newTable.Rows.Count - 1;
+                CellRange range = CellRange.Create(newTable, noteRow, 0, noteRow, newTable.Columns.Count - 1);
+                newTable.MergeCells(range);
+                newTable.Cells[noteRow, 0].TextString = " * - см. ведомость деталей";
+            }
 
             // Заполнение заголовка и шапки
             newTable.Cells[0, 0].TextString = tableTitle;
