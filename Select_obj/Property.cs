@@ -3,6 +3,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Select_obj.Utils;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 
@@ -19,10 +20,10 @@ namespace Select_obj
         private bool vrsType; //тип врс true - групповая, false - одиночная
         private bool specificationType; //тип спецификации true - групповая, false - одиночная
         //private Dictionary<string, string[]> vdList; // Словарь ведомость деталей вида {"П10-1", new string[] { "10", "2400", "A500C", "ГОСТ 34028-2016"} (Марка, {Диаметр, Длинна, Класс, Стандарт)
-        private float multipleVrs; // Коэффициент умножения расхода арматуры в ВРС (Например 1.1)
+        private float multipleVrs = 1f; // Коэффициент умножения расхода арматуры в ВРС (Например 1.1)
         private string projectCode; // Шифр проекта (например 01-1-КЖ)
         //private Dictionary<string, string[]> armaturaStandart; // "":('ГОСТ 34028-2016', 'А500C');"г":('ГОСТ 34028-2016', 'А240');"в":('ГОСТ 6727-80', 'ВрI)
-        private byte multipleData; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
+        private byte multipleData = 1; // Коэффициент умножения количества арматуры (например если 2 слоя то multipleData = 2)
         //public List<string> listOfLeadersAndBlocks;
         private Dictionary<string, Armatura> armPozitionsList = new Dictionary<string, Armatura>(); // Список арматурных позиций
         private Dictionary<string, Karkas> karkasList = new Dictionary<string, Karkas>(); // Список каркасов
@@ -106,7 +107,7 @@ namespace Select_obj
                         }
                     }
                 }
-                else if (Regex.IsMatch(stringData, AcadDatabase.patternKarkasPoz)) 
+                else if (Regex.IsMatch(stringData, AcadDatabase.patternKarkasPoz))
                 {
                     Karkas karkas = Karkas.Create(stringData, db);
                     if (karkas != null)
@@ -125,6 +126,7 @@ namespace Select_obj
 
 
         }
+
 
 
 
@@ -200,6 +202,7 @@ namespace Select_obj
 
 
 
+
         //_________start ConvertersAtributesToData________
         //
         #region СonvertersAtributesToData
@@ -245,7 +248,7 @@ namespace Select_obj
         /// 
 
         {
-            if (float.TryParse(attRef.TextString.Trim().Replace(',', '.'), out float rezult))
+            if (float.TryParse(attRef.TextString.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float rezult))
             {
                 if (rezult > 0)
                 {
@@ -349,13 +352,13 @@ namespace Select_obj
             unchecked // Проверка переполнения
             {
                 int hash = 17;
-                hash = hash * 23 + this.constrName.GetHashCode();
+                hash = hash * 23 + (this.constrName?.GetHashCode() ?? 0);
                 hash = hash * 23 + this.specificationHead.GetHashCode();
                 hash = hash * 23 + this.vrsType.GetHashCode();
                 hash = hash * 23 + this.specificationType.GetHashCode();
                 hash = hash * 23 + this.multipleVrs.GetHashCode();
-                hash = hash * 23 + this.projectCode.GetHashCode();
-                hash = hash * 23 + this.level.GetHashCode();
+                hash = hash * 23 + (this.projectCode?.GetHashCode() ?? 0);
+                hash = hash * 23 + (this.level?.GetHashCode() ?? 0);
                 return hash;
             }
         }
@@ -382,7 +385,15 @@ namespace Select_obj
 
         public static Property operator +(Property thisone, Property other)
         {
-            if ((thisone != other) || other == null)
+            if (thisone == null)
+            {
+                return other;
+            }
+            if (other == null)
+            {
+                return thisone;
+            }
+            if (thisone != other) // шапки спецификаций не совпадают - суммирование невозможно
             {
                 return thisone;
             }
@@ -418,3 +429,4 @@ namespace Select_obj
 
     }
 }
+
